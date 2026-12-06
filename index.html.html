@@ -1,0 +1,3771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Flow QC Logbook">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0E292B">
+<title>Flow Cytometry · Cell QC Logbook</title>
+<style>
+  :root {
+    --bg: #F3F6F5;
+    --surface: #FFFFFF;
+    --surface-subtle: #EDF3F1;
+    --ink: #0E292B;
+    --ink-muted: #4B6366;
+    --border: #D4DFDD;
+    --primary: #0F766E;
+    --primary-dark: #0B5953;
+    --primary-soft: #E6F4F1;
+    --dark-bar: #0E292B;
+    --amber-bg: #FEF3C7;
+    --amber-border: #F59E0B;
+    --amber-ink: #92400E;
+    --red-bg: #FEE2E2;
+    --red-border: #EF4444;
+    --red-ink: #991B1B;
+    --green-bg: #D1FAE5;
+    --green-border: #10B981;
+    --green-ink: #065F46;
+    --radius: 14px;
+    --radius-sm: 10px;
+    --shadow: 0 2px 8px rgba(14, 41, 43, 0.06);
+    --tap: 48px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--dark-bar);
+    color: #FFFFFF;
+    padding: 12px 14px 0;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.14);
+  }
+  .topbar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .brand-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #2DD4BF;
+    flex-shrink: 0;
+  }
+  .brand-title {
+    font-weight: 700;
+    font-size: 17px;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .version-pill {
+    font-size: 11px;
+    font-weight: 600;
+    background: rgba(255,255,255,0.14);
+    color: #CCFBF1;
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .save-status {
+    font-size: 12px;
+    color: #99F6E4;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .save-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #34D399;
+    display: inline-block;
+  }
+
+  .nav-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    max-width: 760px;
+    margin: 10px auto 0;
+  }
+  .nav-tab {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: #9FB5B7;
+    font-size: 14px;
+    font-weight: 600;
+    min-height: 44px;
+    padding: 8px 6px;
+    border-bottom: 3px solid transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .nav-tab.active {
+    color: #FFFFFF;
+    border-bottom-color: #2DD4BF;
+  }
+  .tab-badge {
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(255,255,255,0.16);
+    color: #FFFFFF;
+    padding: 1px 6px;
+    border-radius: 999px;
+  }
+
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 14px 12px 96px;
+  }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .privacy-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--primary-soft);
+    border: 1px solid #B7DFD8;
+    color: #0E4F49;
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    font-size: 12.5px;
+    margin-bottom: 12px;
+  }
+
+  .status-banner {
+    background: var(--amber-bg);
+    border: 1px solid var(--amber-border);
+    color: var(--amber-ink);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0;
+  }
+  .subtle-text {
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px;
+    align-items: end;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+    align-items: end;
+  }
+  .strain-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+  .strain-row input {
+    flex: 1;
+    min-width: 0;
+  }
+  @media (max-width: 360px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .field label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    min-height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .field label .inline-link-btn {
+    min-height: 22px;
+    padding: 0 4px;
+    font-size: 12.5px;
+    line-height: 1.2;
+  }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: var(--tap);
+    height: var(--tap);
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 16px;
+    font-family: inherit;
+    color: var(--ink);
+    background: #FFFFFF;
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .field input[type="date"] {
+    line-height: 26px;
+    padding: 9px 10px;
+    text-align: left;
+  }
+  .field textarea {
+    height: auto;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+  }
+  .field textarea {
+    min-height: 96px;
+    resize: vertical;
+  }
+
+  .sample-switcher {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow);
+  }
+  .switcher-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .switcher-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .sample-pill {
+    appearance: none;
+    border: 1.5px solid var(--border);
+    background: var(--surface-subtle);
+    color: var(--ink);
+    min-height: 44px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sample-pill.active {
+    background: var(--dark-bar);
+    border-color: var(--dark-bar);
+    color: #FFFFFF;
+  }
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #94A3B8;
+    display: inline-block;
+  }
+  .status-dot.ok { background: var(--green-border); }
+  .status-dot.low { background: var(--amber-border); }
+  .status-dot.dense { background: var(--red-border); }
+
+  .card-pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .chip {
+    appearance: none;
+    border: 1.5px solid var(--border);
+    background: var(--surface-subtle);
+    color: var(--ink);
+    font-size: 13.5px;
+    font-weight: 600;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .chip.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #FFFFFF;
+  }
+
+  .seg-group {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .seg-btn {
+    appearance: none;
+    border: 1.5px solid var(--border);
+    background: var(--surface-subtle);
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 700;
+    height: var(--tap);
+    min-height: var(--tap);
+    min-width: 0;
+    width: 100%;
+    padding: 4px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s, color 0.12s;
+  }
+  .seg-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #FFFFFF;
+  }
+  .seg-btn.recalled {
+    border-color: #0F766E;
+    box-shadow: inset 0 0 0 1px #0F766E;
+  }
+
+  .btn {
+    appearance: none;
+    border: 1.5px solid transparent;
+    border-radius: var(--radius-sm);
+    min-height: var(--tap);
+    padding: 10px 14px;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+  }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn:active:not(:disabled) { transform: scale(0.99); }
+  .btn-primary { background: var(--primary); color: #FFFFFF; }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+  .btn-dark { background: var(--dark-bar); color: #FFFFFF; }
+  .btn-secondary { background: var(--surface-subtle); border-color: var(--border); color: var(--ink); }
+  .btn-danger-outline { background: #FFFFFF; border-color: #FECACA; color: var(--red-ink); }
+  .btn-sm { min-height: 44px; padding: 8px 12px; font-size: 13.5px; }
+  .btn-block { width: 100%; }
+
+  .sample-card {
+    border-left: 5px solid var(--border);
+    transition: border-color 0.15s;
+  }
+  .sample-card.status-ok { border-left-color: var(--green-border); }
+  .sample-card.status-low { border-left-color: var(--amber-border); }
+  .sample-card.status-dense { border-left-color: var(--red-border); }
+
+  .sample-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .sample-num {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .chamber-pill {
+    font-size: 11.5px;
+    font-weight: 700;
+    background: var(--dark-bar);
+    color: #FFFFFF;
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+
+  .result-box {
+    margin-top: 12px;
+    background: var(--dark-bar);
+    color: #FFFFFF;
+    border-radius: var(--radius-sm);
+    padding: 12px;
+  }
+  .result-headline {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .pipette-val {
+    font-size: 24px;
+    font-weight: 800;
+    color: #5EEAD4;
+  }
+  .pipette-label { font-size: 13px; color: #CBD5E1; }
+  .result-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px 10px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255,255,255,0.14);
+    font-size: 12.5px;
+  }
+  .metric-item { display: flex; justify-content: space-between; gap: 6px; }
+  .metric-k { color: #9FB5B7; }
+  .metric-v { font-weight: 700; color: #FFFFFF; }
+
+  .flag-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .flag {
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid transparent;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .flag-amber { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber-ink); }
+  .flag-red { background: var(--red-bg); border-color: var(--red-border); color: var(--red-ink); }
+  .flag-green { background: var(--green-bg); border-color: var(--green-border); color: var(--green-ink); }
+
+  .recall-box {
+    margin-top: 8px;
+    background: #F0FDFA;
+    border: 1px solid #99F6E4;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    color: #115E59;
+  }
+  .recall-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-weight: 700;
+  }
+  .recall-history { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .recall-pill {
+    background: #FFFFFF;
+    border: 1px solid #99F6E4;
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-size: 11.5px;
+    color: var(--ink);
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: #FFFFFF;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 8px 8px; border-bottom: 1px solid #E5ECEA; text-align: left; white-space: nowrap; }
+  th { background: var(--dark-bar); color: #FFFFFF; font-weight: 600; font-size: 11.5px; }
+  th.extra-col { background: #B45309; color: #FFFFFF; }
+  tr:last-child td { border-bottom: none; }
+  tr.row-low td { background: #FFFBEB; }
+  tr.row-dense td { background: #FEF2F2; }
+
+  .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .action-grid .full { grid-column: 1 / -1; }
+
+  details.drawer {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    margin-top: 10px;
+  }
+  details.drawer summary {
+    padding: 12px 14px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  details.drawer summary::-webkit-details-marker { display: none; }
+  .drawer-body { padding: 0 14px 14px; border-top: 1px solid var(--border); }
+
+  .audit-item { padding: 7px 0; border-bottom: 1px solid #EDF3F1; font-size: 12.5px; }
+  .audit-item:last-child { border-bottom: none; }
+  .audit-time { color: var(--ink-muted); font-size: 11.5px; }
+
+  .ro-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #E2E8F0;
+    color: #334155;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+  .superseded-badge {
+    display: inline-flex;
+    align-items: center;
+    background: var(--amber-bg);
+    color: var(--amber-ink);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+  .ver-badge {
+    display: inline-flex;
+    align-items: center;
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--dark-bar);
+    color: #FFFFFF;
+    padding: 11px 16px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 600;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.22);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 200;
+    max-width: 92vw;
+    text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(14, 41, 43, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 150;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #FFFFFF;
+    border-radius: var(--radius);
+    max-width: 440px;
+    width: 100%;
+    padding: 18px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+  }
+  .modal h3 { margin: 0 0 8px; font-size: 17px; }
+  .modal p { margin: 0 0 14px; font-size: 14px; color: var(--ink-muted); }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+  .per-sq-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }
+  .per-sq-grid input { min-height: 44px; padding: 6px 8px; text-align: center; }
+  .inline-link-btn {
+    appearance: none;
+    border: none;
+    background: none;
+    color: var(--primary);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 44px;
+    padding: 6px 8px;
+    display: inline-flex;
+    align-items: center;
+    text-decoration: underline;
+  }
+  .empty-state { text-align: center; padding: 28px 16px; color: var(--ink-muted); font-size: 14px; }
+  .dilution-toggle-row {
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+  }
+  .dilution-toggle-btn {
+    appearance: none;
+    border: none;
+    background: none;
+    color: var(--primary);
+    font-size: 13.5px;
+    font-weight: 700;
+    min-height: 44px;
+    padding: 8px 4px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .dilution-card {
+    margin-top: 2px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 11px 12px;
+    font-size: 13.5px;
+    color: var(--ink);
+  }
+  .dilution-card[hidden] { display: none; }
+  .dilution-steps-list {
+    margin: 0;
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .dilution-single-msg {
+    margin: 0;
+    font-weight: 600;
+  }
+  .dilution-notes {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .dilution-note {
+    color: var(--amber-ink);
+    background: var(--amber-bg);
+    border: 1px solid var(--amber-border);
+    border-radius: 7px;
+    padding: 6px 9px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0B1718;
+      --surface: #122325;
+      --surface-subtle: #182E31;
+      --ink: #E6F2F1;
+      --ink-muted: #9CB5B7;
+      --border: #284447;
+      --primary: #14B8A6;
+      --primary-dark: #0D9488;
+      --primary-soft: #133232;
+      --dark-bar: #071314;
+      --amber-bg: #3B2806;
+      --amber-border: #D97706;
+      --amber-ink: #FDE68A;
+      --red-bg: #3F1518;
+      --red-border: #EF4444;
+      --red-ink: #FECACA;
+      --green-bg: #0A3326;
+      --green-border: #10B981;
+      --green-ink: #A7F3D0;
+    }
+    .field input, .field select, .field textarea {
+      background: #0F1E20;
+      color: var(--ink);
+      border-color: var(--border);
+    }
+    .privacy-strip {
+      background: #102B2B;
+      border-color: #1E4B4B;
+      color: #99F6E4;
+    }
+    .recall-box {
+      background: #0E2929;
+      border-color: #1F5454;
+      color: #99F6E4;
+    }
+    .recall-pill {
+      background: #122325;
+      border-color: #1F5454;
+      color: var(--ink);
+    }
+    .table-wrap { background: var(--surface); }
+    tr.row-low td { background: #2D2109; }
+    tr.row-dense td { background: #341316; }
+    .modal { background: var(--surface); color: var(--ink); }
+    .btn-danger-outline { background: var(--surface); border-color: #7F1D1D; color: #FCA5A5; }
+    .ro-badge { background: #22383B; color: #CBD5E1; }
+  }
+  .sync-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    background: var(--surface-subtle);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    margin-bottom: 10px;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-row">
+    <div class="brand">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span class="brand-title">Flow QC Logbook</span>
+      <span class="version-pill mono" id="versionPill">v1.5.0</span>
+    </div>
+    <div class="save-status" id="saveStatus" aria-live="polite">
+      <span class="save-dot"></span>
+      <span id="saveStatusText">Local only</span>
+    </div>
+  </div>
+  <nav class="nav-tabs" role="tablist" aria-label="Logbook views">
+    <button class="nav-tab active" role="tab" id="tabCurrent" data-view="viewCurrent" aria-selected="true">
+      Current Run <span class="tab-badge" id="badgeCurrent">0</span>
+    </button>
+    <button class="nav-tab" role="tab" id="tabHistory" data-view="viewHistory" aria-selected="false">
+      DF History <span class="tab-badge" id="badgeHistory">0</span>
+    </button>
+    <button class="nav-tab" role="tab" id="tabLogged" data-view="viewLogged" aria-selected="false">
+      Logged <span class="tab-badge" id="badgeLogged">0</span>
+    </button>
+  </nav>
+</header>
+
+<main class="container">
+  <div class="privacy-strip">
+    <span><strong>On-device only:</strong> All counts stay in this browser. Nothing is uploaded.</span>
+    <button type="button" class="inline-link-btn" id="btnLoadDemo">Load demo</button>
+  </div>
+
+  <!-- VIEW 1: CURRENT RUN -->
+  <section id="viewCurrent" class="view active" aria-labelledby="tabCurrent">
+    <div id="demoBannerWrap"></div>
+    <div id="amendBannerWrap"></div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Run Setup</h2>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnResetDraft">New Blank Run</button>
+      </div>
+      <div class="grid-3">
+        <div class="field">
+          <label for="runExpId">Experiment ID (required)</label>
+          <input id="runExpId" type="text" placeholder="e.g. E20261124" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="runOperator">Operator</label>
+          <input id="runOperator" type="text" placeholder="Initials / name" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="runDate">Date</label>
+          <input id="runDate" type="date">
+        </div>
+      </div>
+      <div class="field" style="margin-top:10px;">
+        <label for="runStrain">
+          <span>Mouse Strain (default FAS)</span>
+          <span class="subtle-text mono" id="strainRangeLabel">Optimal: 2k–20k /µL blood</span>
+        </label>
+        <div class="strain-row">
+          <div class="chip-row" id="strainChips" style="margin-top:0; flex-shrink:0;" aria-label="Quick mouse strains">
+            <button type="button" class="chip active" data-strain="FAS">FAS</button>
+            <button type="button" class="chip" data-strain="B6">B6</button>
+          </div>
+          <input id="runStrain" type="text" placeholder="FAS, B6, or custom" value="FAS" autocomplete="off">
+        </div>
+      </div>
+      <div class="field" style="margin-top:10px;">
+        <label for="runTimePoint">
+          <span>Time Point (required to log)</span>
+          <span class="subtle-text" id="tpParsedLabel"></span>
+        </label>
+        <input id="runTimePoint" type="text" placeholder="e.g. D-1, D0, D4, D14, W22, W36" autocomplete="off">
+        <div class="chip-row" id="tpChips" aria-label="Quick time points">
+          <button type="button" class="chip" data-tp="D-1">D-1</button>
+          <button type="button" class="chip" data-tp="D0">D0</button>
+          <button type="button" class="chip" data-tp="D4">D4</button>
+          <button type="button" class="chip" data-tp="D7">D7</button>
+          <button type="button" class="chip" data-tp="D14">D14</button>
+          <button type="button" class="chip" data-tp="D21">D21</button>
+          <button type="button" class="chip" data-tp="D28">D28</button>
+          <button type="button" class="chip" data-tp="D42">D42</button>
+          <button type="button" class="chip" data-tp="W22">W22</button>
+          <button type="button" class="chip" data-tp="W36">W36</button>
+        </div>
+      </div>
+
+      <details class="drawer" style="margin-top:12px;">
+        <summary>
+          <span>Run Settings (Target &amp; Optimal Range)</span>
+          <span class="subtle-text mono" id="settingsSummary">3×10⁵ · 30–100/sq</span>
+        </summary>
+        <div class="drawer-body" style="padding-top:10px;">
+          <div class="grid-3">
+            <div class="field">
+              <label for="settingTarget">Target cells</label>
+              <input id="settingTarget" type="number" inputmode="numeric" value="300000" min="1">
+            </div>
+            <div class="field">
+              <label for="settingMinOpt">Low flag (&lt;)</label>
+              <input id="settingMinOpt" type="number" inputmode="numeric" value="30" min="1">
+            </div>
+            <div class="field">
+              <label for="settingMaxOpt">Dense (&gt;)</label>
+              <input id="settingMaxOpt" type="number" inputmode="numeric" value="100" min="2">
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top:10px;">
+            <div class="field">
+              <label for="settingStrainMin">Strain min (cells/µL blood)</label>
+              <input id="settingStrainMin" type="number" inputmode="numeric" value="2000" min="0">
+            </div>
+            <div class="field">
+              <label for="settingStrainMax">Strain max (cells/µL blood)</label>
+              <input id="settingStrainMax" type="number" inputmode="numeric" value="20000" min="1">
+            </div>
+          </div>
+          <div class="grid-3" style="margin-top:10px;">
+            <div class="field">
+              <label for="settingDilCell">Dilution cells (µL)</label>
+              <input id="settingDilCell" type="number" inputmode="decimal" step="any" value="10" min="0.1">
+            </div>
+            <div class="field">
+              <label for="settingDilTransfer">Transfer (µL)</label>
+              <input id="settingDilTransfer" type="number" inputmode="decimal" step="any" value="10" min="0.1">
+            </div>
+            <div class="field">
+              <label for="settingDilMb">Methylene blue (µL)</label>
+              <input id="settingDilMb" type="number" inputmode="decimal" step="any" value="10" min="0.1">
+            </div>
+          </div>
+          <div class="field" style="margin-top:10px;">
+            <label for="runNotes">Run Notes (included in Run details sheet)</label>
+            <input id="runNotes" type="text" placeholder="Optional notes, e.g. assay panel, observations" autocomplete="off">
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <!-- ONE-CARD-AT-A-TIME SAMPLE SWITCHER -->
+    <div class="sample-switcher" id="sampleSwitcher">
+      <div class="switcher-top">
+        <span class="card-title" id="switcherHeading">Sample 1 of 1</span>
+        <button type="button" class="inline-link-btn" id="btnToggleCardMode">Show all cards</button>
+      </div>
+      <div class="switcher-pills" id="switcherPills"></div>
+    </div>
+
+    <!-- SAMPLE CARDS (defaults to 1 card at a time) -->
+    <div id="samplesContainer"></div>
+
+    <div class="card-pager" id="cardPager">
+      <button type="button" class="btn btn-secondary" id="btnPrevSample">← Prev Sample</button>
+      <button type="button" class="btn btn-secondary" id="btnNextSample">Next Sample →</button>
+    </div>
+
+    <button type="button" class="btn btn-primary btn-block" id="btnAddSample" style="margin-bottom:14px;">
+      + Add Sample
+    </button>
+
+    <!-- LIVE RESULTS TABLE & EXPORT -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Results Table (Lab Excel Order)</h2>
+        <span class="subtle-text" id="validCountLabel">0 ready</span>
+      </div>
+      <div class="table-wrap" id="resultsTableWrap"></div>
+      <div class="subtle-text" style="margin-top:8px;">
+        First 9 columns match the lab Excel template (grouped by Treatment). Pasting over cells with Excel formulas overwrites them.
+      </div>
+
+      <div class="action-grid">
+        <button type="button" class="btn btn-secondary" id="btnCopyTsv">Copy for Excel</button>
+        <button type="button" class="btn btn-secondary" id="btnExportCsv">Export CSV</button>
+        <button type="button" class="btn btn-dark full" id="btnLogRunXlsx">
+          Log Run &amp; Share .xlsx
+        </button>
+      </div>
+      <div style="margin-top:8px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+        <label style="font-size:13px; color:var(--ink-muted); display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+          <input type="checkbox" id="chkCopyHeaders" style="width:18px; height:18px;">
+          Include header row in Copy for Excel
+        </label>
+        <span class="subtle-text" id="shareSupportHint"></span>
+      </div>
+    </div>
+
+    <!-- ACTIVE AUDIT TRAIL -->
+    <details class="drawer" id="draftAuditDrawer">
+      <summary>
+        <span>Edit Audit Trail (Post-Entry Corrections)</span>
+        <span class="subtle-text" id="draftAuditCount">0 edits</span>
+      </summary>
+      <div class="drawer-body" id="draftAuditBody"></div>
+    </details>
+  </section>
+
+  <!-- VIEW 2: DF HISTORY & TWO-RESEARCHER SYNC -->
+  <section id="viewHistory" class="view" aria-labelledby="tabHistory">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">DF History &amp; Researcher Handoff</h2>
+      </div>
+      <div class="sync-meta">
+        <span id="lastSyncLabel">Last history sync: Never</span>
+        <button type="button" class="inline-link-btn" id="btnCopyHistoryTab">Copy DF History Tab</button>
+      </div>
+      <p class="subtle-text" style="margin:0 0 10px;">
+        Paste rows from the shared Excel's <strong>DF history</strong> tab (or lab sheet), or import a colleague's logged <strong>.xlsx / .csv / .json</strong> file directly. Re-pasting the same rows is harmless — duplicates are skipped and amended values update automatically.
+      </p>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <div class="field">
+          <label for="importDefaultExp">Experiment ID (if not in pasted rows)</label>
+          <input id="importDefaultExp" type="text" placeholder="Optional, e.g. E20261124" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="importDefaultTp">Time Point (if not in pasted rows)</label>
+          <input id="importDefaultTp" type="text" placeholder="e.g. D0 (required if no TP col)" autocomplete="off">
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:8px;">
+        <label for="importFile">Import Logged .xlsx, CSV, TSV, or History JSON</label>
+        <input id="importFile" type="file" accept=".xlsx,.csv,.tsv,.txt,.json">
+      </div>
+      <div class="field">
+        <label for="pasteHistoryArea">Paste Excel / DF History Tab Rows Here</label>
+        <textarea id="pasteHistoryArea" placeholder="Experiment	Strain	Treatment	Mouse ID	Time Point	DF	Conc (cells/mL)	Date&#10;E20261124	FAS	Control	101	D0	20	1.16E+07	2026-11-24"></textarea>
+      </div>
+      <div class="action-grid">
+        <button type="button" class="btn btn-primary" id="btnParseImport">Import Pasted Rows</button>
+        <button type="button" class="btn btn-secondary" id="btnExportBackup">Export History JSON</button>
+      </div>
+      <div id="importFeedback" class="subtle-text" style="margin-top:8px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Stored Mouse DF History (Chronological)</h2>
+        <button type="button" class="btn btn-danger-outline btn-sm" id="btnClearImported">Clear Imported</button>
+      </div>
+      <div class="field" style="margin-bottom:10px;">
+        <input id="historySearch" type="text" placeholder="Filter by Mouse ID, Experiment, or Treatment..." autocomplete="off">
+      </div>
+      <div id="historyListWrap"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: LOGGED RUNS (READ-ONLY) -->
+  <section id="viewLogged" class="view" aria-labelledby="tabLogged">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Logged Runs (Read-Only)</h2>
+        <span class="ro-badge">Locked on log</span>
+      </div>
+      <p class="subtle-text" style="margin:0;">
+        Logged runs cannot be edited in place. Use <strong>Amend (New Version)</strong> to create a corrected version — superseded versions stay archived here but are automatically excluded from DF recall.
+      </p>
+    </div>
+    <div id="loggedRunsContainer"></div>
+  </section>
+</main>
+
+<!-- Confirmation Modal (sandbox-safe, no window.confirm) -->
+<div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <h3 id="modalTitle">Confirm Action</h3>
+    <p id="modalMessage"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-secondary btn-sm" id="modalCancel">Cancel</button>
+      <button type="button" class="btn btn-primary btn-sm" id="modalConfirm">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  const TOOL_VERSION = '1.5.0';
+  const STRAIN_DEFAULTS = { FAS: { min: 2000, max: 20000 }, B6: { min: 2000, max: 10000 } };
+  const STORAGE_KEY = 'cell_qc_logbook_state_v1';
+  const DF_PRESETS = [10, 20, 40];
+  const CHAMBER_LABELS = ['A1', 'A2', 'B1', 'B2'];
+
+  function safeGetStorage(key) {
+    try { return window.localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function safeSetStorage(key, val) {
+    try { window.localStorage.setItem(key, val); return true; } catch (e) { return false; }
+  }
+
+  /* ---------------- TIME POINT PARSING & SORTING ---------------- */
+  function parseTimePoint(raw) {
+    const str = String(raw || '').trim();
+    if (!str) return { valid: false, days: Infinity, label: '', sortKey: 'zzzz' };
+    const u = str.toUpperCase().replace(/\s+/g, '');
+
+    if (/^(BEFORE|PRE|BASELINE|BL)$/.test(u)) {
+      return { valid: true, days: -1000, label: str, sortKey: str };
+    }
+    let m;
+    if ((m = u.match(/^([+-]?\d+(?:\.\d+)?)H(?:R|RS)?$/)) || (m = u.match(/^H([+-]?\d+(?:\.\d+)?)$/))) {
+      return { valid: true, days: parseFloat(m[1]) / 24, label: str, sortKey: str };
+    }
+    if ((m = u.match(/^D(?:AY)?([+-]?\d+(?:\.\d+)?)$/)) || (m = u.match(/^([+-]?\d+(?:\.\d+)?)D(?:AY|AYS)?$/))) {
+      return { valid: true, days: parseFloat(m[1]), label: str, sortKey: str };
+    }
+    if ((m = u.match(/^W(?:K|EEK|EEKS)?([+-]?\d+(?:\.\d+)?)$/)) || (m = u.match(/^([+-]?\d+(?:\.\d+)?)W(?:K|KS|EEK|EEKS)?$/))) {
+      return { valid: true, days: parseFloat(m[1]) * 7, label: str, sortKey: str };
+    }
+    if ((m = u.match(/^M(?:O|ONTH|ONTHS)?([+-]?\d+(?:\.\d+)?)$/)) || (m = u.match(/^([+-]?\d+(?:\.\d+)?)M(?:O|OS|ONTH|ONTHS)?$/))) {
+      return { valid: true, days: parseFloat(m[1]) * 30, label: str, sortKey: str };
+    }
+    return { valid: false, days: Infinity, label: str, sortKey: u };
+  }
+
+  function compareTimePoints(tpA, tpB) {
+    const a = parseTimePoint(tpA);
+    const b = parseTimePoint(tpB);
+    if (a.days !== b.days) return a.days - b.days;
+    return a.sortKey.localeCompare(b.sortKey);
+  }
+
+  /* ---------------- CORE CALCULATIONS ---------------- */
+  function computeSample(sample, settings) {
+    const target = Number(settings.targetCells) > 0 ? Number(settings.targetCells) : 300000;
+    const minOpt = Number(settings.minOpt) > 0 ? Number(settings.minOpt) : 30;
+    const maxOpt = Number(settings.maxOpt) > minOpt ? Number(settings.maxOpt) : 100;
+
+    const volFlowUl = parseFloat(sample.volFlowUl);
+    const volPostLysisUl = parseFloat(sample.volPostLysisUl);
+    const squares = parseInt(sample.squares, 10);
+    const df = parseFloat(sample.df);
+
+    // Fix #2: In per-square mode, require ALL squares to be filled before calculating
+    let totalCount = parseFloat(sample.totalCount);
+    let partialSquares = false;
+    let filledSquaresCount = 0;
+    if (sample.perSquareMode && Number.isFinite(squares) && squares > 0) {
+      const sqArr = Array.isArray(sample.squareCounts) ? sample.squareCounts.slice(0, squares) : [];
+      const parsed = sqArr.map(v => (String(v == null ? '' : v).trim() === '' ? NaN : parseFloat(v)));
+      filledSquaresCount = parsed.filter(n => Number.isFinite(n) && n >= 0).length;
+      if (filledSquaresCount === squares) {
+        totalCount = parsed.reduce((a, b) => a + b, 0);
+      } else {
+        totalCount = NaN;
+        if (filledSquaresCount > 0) partialSquares = true;
+      }
+    }
+
+    const hasCount = Number.isFinite(totalCount) && totalCount >= 0 && Number.isFinite(squares) && squares > 0;
+    const hasDf = Number.isFinite(df) && df > 0;
+    const hasPost = Number.isFinite(volPostLysisUl) && volPostLysisUl > 0;
+    const hasBlood = Number.isFinite(volFlowUl) && volFlowUl > 0;
+
+    const avgCount = hasCount ? (totalCount / squares) : null;
+    const concCellsPerMl = (avgCount !== null && hasDf) ? (avgCount * df * 10000) : null;
+    const volPostLysisMl = hasPost ? (volPostLysisUl / 1000) : null;
+    const totalNonRbcCells = (concCellsPerMl !== null && volPostLysisMl !== null) ? (concCellsPerMl * volPostLysisMl) : null;
+    const nonRbcPerUlBlood = (totalNonRbcCells !== null && hasBlood) ? (totalNonRbcCells / volFlowUl) : null;
+    const volForTargetUl = (concCellsPerMl !== null && concCellsPerMl > 0) ? ((target / concCellsPerMl) * 1000) : null;
+
+    let rangeStatus = 'pending';
+    const flags = [];
+    if (avgCount !== null) {
+      if (avgCount < minOpt) {
+        rangeStatus = 'low';
+        flags.push({ type: 'amber', code: 'BELOW_30', text: `Below ${minOpt}/sq (${fmtNum(avgCount, 1)}/sq) — advisory: consider lower DF` });
+      } else if (avgCount > maxOpt) {
+        rangeStatus = 'dense';
+        flags.push({ type: 'red', code: 'TOO_DENSE', text: `Too dense (>${maxOpt}/sq: ${fmtNum(avgCount, 1)}/sq) — consider higher DF` });
+      } else {
+        rangeStatus = 'ok';
+      }
+    }
+    if (volForTargetUl !== null && volForTargetUl < 1) {
+      flags.push({ type: 'red', code: 'LOW_PIP_VOL', text: `Pipette vol < 1 µL (${fmtNum(volForTargetUl, 2)} µL) — hard to pipette accurately` });
+    }
+    const hasStrainRange = settings.strainMin !== null && settings.strainMin !== '' && settings.strainMax !== null && settings.strainMax !== '';
+    const strainMin = hasStrainRange ? Number(settings.strainMin) : NaN;
+    const strainMax = hasStrainRange ? Number(settings.strainMax) : NaN;
+    const strainName = String(settings.strainLabel || '').trim() || 'Strain';
+    let strainOutOfRange = false;
+    if (nonRbcPerUlBlood !== null && Number.isFinite(strainMin) && Number.isFinite(strainMax) && strainMax > strainMin) {
+      const minK = (strainMin / 1000).toFixed(strainMin % 1000 === 0 ? 0 : 1) + 'k';
+      const maxK = (strainMax / 1000).toFixed(strainMax % 1000 === 0 ? 0 : 1) + 'k';
+      if (nonRbcPerUlBlood < strainMin) {
+        strainOutOfRange = true;
+        flags.push({ type: 'amber', code: 'STRAIN_LOW', text: `${strainName} range (${minK}–${maxK}/µL): below ${minK} (${fmtSci(nonRbcPerUlBlood)} cells/µL blood)` });
+      } else if (nonRbcPerUlBlood > strainMax) {
+        strainOutOfRange = true;
+        flags.push({ type: 'amber', code: 'STRAIN_HIGH', text: `${strainName} range (${minK}–${maxK}/µL): above ${maxK} (${fmtSci(nonRbcPerUlBlood)} cells/µL blood)` });
+      }
+    }
+
+    const complete = avgCount !== null && concCellsPerMl !== null && totalNonRbcCells !== null && nonRbcPerUlBlood !== null;
+    return {
+      complete,
+      partialSquares,
+      filledSquaresCount,
+      avgCount,
+      volPostLysisMl,
+      concCellsPerMl,
+      totalNonRbcCells,
+      nonRbcPerUlBlood,
+      volForTargetUl,
+      rangeStatus,
+      strainOutOfRange,
+      flags
+    };
+  }
+
+  function fmtDilVol(n) {
+    if (!Number.isFinite(n)) return '—';
+    const r = Math.round(n * 10) / 10;
+    return Number.isInteger(r) ? String(r) : r.toFixed(1);
+  }
+
+  function computeDilutionSteps(rawDf, settings) {
+    const cell = (settings && Number(settings.dilCellUl) > 0) ? Number(settings.dilCellUl) : 10;
+    const transfer = (settings && Number(settings.dilTransferUl) > 0) ? Number(settings.dilTransferUl) : 10;
+    const mb = (settings && Number(settings.dilMbUl) > 0) ? Number(settings.dilMbUl) : 10;
+    const mbFactor = (transfer + mb) / transfer;
+
+    const str = String(rawDf == null ? '' : rawDf).trim();
+    if (str === '') {
+      return { state: 'empty', cell, transfer, mb, mbFactor, pbsUl: null, tubeTotalUl: null, notes: [] };
+    }
+    const df = parseFloat(str);
+    if (!Number.isFinite(df) || df < mbFactor - 1e-9) {
+      return { state: 'invalid', cell, transfer, mb, mbFactor, df, pbsUl: null, tubeTotalUl: null, notes: [] };
+    }
+
+    let pbsUl = cell * (df * transfer / (transfer + mb) - 1);
+    if (Math.abs(pbsUl) < 1e-9) pbsUl = 0;
+    const tubeTotalUl = cell + pbsUl;
+
+    const notes = [];
+    if (pbsUl > 0 && pbsUl < 5) {
+      notes.push({ code: 'PBS_UNDER_5', text: 'PBS volume under 5 µL: low pipetting accuracy.' });
+    }
+    if (Math.abs(tubeTotalUl - 200) < 1e-9) {
+      notes.push({ code: 'TUBE_FULL_200', text: 'Tube is full: mix gently.' });
+    } else if (tubeTotalUl > 200) {
+      notes.push({ code: 'TUBE_OVER_200', text: 'More than 200 µL: needs a larger tube than a 0.2 mL PCR tube.' });
+    }
+    if (df > 40) {
+      notes.push({ code: 'DF_OVER_40', text: 'No lab protocol is defined above 40x. Check with the researcher.' });
+    }
+
+    return {
+      state: pbsUl === 0 ? 'direct' : 'steps',
+      df,
+      cell,
+      transfer,
+      mb,
+      mbFactor,
+      pbsUl,
+      tubeTotalUl,
+      notes
+    };
+  }
+
+  function buildDilutionCardInnerHtml(sample, settings) {
+    const res = computeDilutionSteps(sample.df, settings);
+    if (res.state === 'empty') {
+      return '<p class="dilution-single-msg subtle-text">Choose a DF to see the steps</p>';
+    }
+    if (res.state === 'invalid') {
+      return `<p class="dilution-single-msg">No steps possible: methylene blue alone gives ${fmtDilVol(res.mbFactor)}x.</p>`;
+    }
+    let bodyHtml = '';
+    if (res.state === 'direct') {
+      bodyHtml = `<p class="dilution-single-msg">Add ${fmtDilVol(res.cell)} µL cells to ${fmtDilVol(res.mb)} µL methylene blue (x${fmtDilVol(res.mbFactor)}).</p>`;
+    } else {
+      bodyHtml = `
+        <ol class="dilution-steps-list">
+          <li>Add <strong>${fmtDilVol(res.cell)} µL</strong> cells + <strong>${fmtDilVol(res.pbsUl)} µL</strong> PBS to a PCR tube (tube total <strong>${fmtDilVol(res.tubeTotalUl)} µL</strong>).</li>
+          <li>Mix, then take <strong>${fmtDilVol(res.transfer)} µL</strong>.</li>
+          <li>Add <strong>${fmtDilVol(res.mb)} µL</strong> methylene blue (this step makes it x${fmtDilVol(res.mbFactor)}).</li>
+        </ol>`;
+    }
+    const notesHtml = res.notes.length
+      ? `<div class="dilution-notes">${res.notes.map(n => `<div class="dilution-note">${escHtml(n.text)}</div>`).join('')}</div>`
+      : '';
+    return bodyHtml + notesHtml;
+  }
+
+  function isSampleTouched(s) {
+    return String(s.mouseId || '').trim() !== '' ||
+      String(s.totalCount || '').trim() !== '' ||
+      String(s.volPostLysisUl || '').trim() !== '' ||
+      (s.perSquareMode && Array.isArray(s.squareCounts) && s.squareCounts.some(v => String(v || '').trim() !== ''));
+  }
+
+  function fmtSci(n) {
+    if (n === null || !Number.isFinite(n)) return '—';
+    if (n === 0) return '0.00E+00';
+    return n.toExponential(2).replace('e+', 'E+').replace('e-', 'E-').replace(/E([+-])(\d)$/, 'E$10$2');
+  }
+  function fmtNum(n, dp) {
+    if (n === null || !Number.isFinite(n)) return '—';
+    return Number(n).toFixed(dp);
+  }
+  function todayIso() {
+    const d = new Date();
+    const pad = (x) => String(x).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+  function nowTimeShort() {
+    const d = new Date();
+    const pad = (x) => String(x).padStart(2, '0');
+    return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  }
+  function uid(prefix) {
+    return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+  }
+  function escHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+  function targetColLabel(targetCells) {
+    const t = Number(targetCells) || 300000;
+    if (t === 300000) return 'Vol for 3x10^5 (uL)';
+    return `Vol for ${t.toExponential(1).replace('e+', 'x10^')} (uL)`;
+  }
+
+  /* ---------------- STATE MODEL ---------------- */
+  function createBlankSample(prevTreatment) {
+    return {
+      uid: uid('smp'),
+      treatment: prevTreatment || '',
+      mouseId: '',
+      volFlowUl: '100',
+      volPostLysisUl: '',
+      totalCount: '',
+      squares: 2,
+      perSquareMode: false,
+      squareCounts: ['', ''],
+      df: '',
+      dfSource: 'manual',
+      dfRecalledValue: null,
+      dfRecalledFromTp: null,
+      dfRecalledFromExp: null,
+      showDilutionSteps: false
+    };
+  }
+
+  function createBlankDraft(prevSettings, prevOperator, prevStrain) {
+    const strain = (prevStrain && String(prevStrain).trim()) ? String(prevStrain).trim() : 'FAS';
+    const defRange = STRAIN_DEFAULTS[strain.toUpperCase()] || STRAIN_DEFAULTS.FAS;
+    const settings = prevSettings ? {
+      targetCells: prevSettings.targetCells || 300000,
+      minOpt: prevSettings.minOpt || 30,
+      maxOpt: prevSettings.maxOpt || 100,
+      strainLabel: strain,
+      strainMin: Number.isFinite(Number(prevSettings.strainMin)) ? Number(prevSettings.strainMin) : defRange.min,
+      strainMax: Number.isFinite(Number(prevSettings.strainMax)) ? Number(prevSettings.strainMax) : defRange.max,
+      dilCellUl: Number(prevSettings.dilCellUl) > 0 ? Number(prevSettings.dilCellUl) : 10,
+      dilTransferUl: Number(prevSettings.dilTransferUl) > 0 ? Number(prevSettings.dilTransferUl) : 10,
+      dilMbUl: Number(prevSettings.dilMbUl) > 0 ? Number(prevSettings.dilMbUl) : 10
+    } : {
+      targetCells: 300000,
+      minOpt: 30,
+      maxOpt: 100,
+      strainLabel: strain,
+      strainMin: defRange.min,
+      strainMax: defRange.max,
+      dilCellUl: 10,
+      dilTransferUl: 10,
+      dilMbUl: 10
+    };
+    return {
+      runId: uid('run'),
+      runVersion: 1,
+      supersedesRunId: null,
+      isDemo: false,
+      experimentId: '',
+      strain,
+      operator: prevOperator || '',
+      date: todayIso(),
+      timePoint: '',
+      notes: '',
+      settings,
+      samples: [createBlankSample('')],
+      activeSampleIdx: 0,
+      showAllCards: false,
+      auditTrail: []
+    };
+  }
+
+  let state = loadState();
+  const focusSnapshots = new Map();
+  let modalCallback = null;
+
+  function loadState() {
+    const raw = safeGetStorage(STORAGE_KEY);
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.draft && Array.isArray(parsed.draft.samples)) {
+          if (!parsed.loggedRuns) parsed.loggedRuns = [];
+          if (!parsed.importedHistory) parsed.importedHistory = [];
+          if (!parsed.draft.strain) parsed.draft.strain = 'FAS';
+          if (!parsed.draft.settings) parsed.draft.settings = { targetCells: 300000, minOpt: 30, maxOpt: 100, strainLabel: 'FAS', strainMin: 2000, strainMax: 20000 };
+          if (!parsed.draft.settings.strainLabel) parsed.draft.settings.strainLabel = parsed.draft.strain;
+          if (!Number.isFinite(Number(parsed.draft.settings.strainMin))) parsed.draft.settings.strainMin = (STRAIN_DEFAULTS[parsed.draft.strain.toUpperCase()] || STRAIN_DEFAULTS.FAS).min;
+          if (!Number.isFinite(Number(parsed.draft.settings.strainMax))) parsed.draft.settings.strainMax = (STRAIN_DEFAULTS[parsed.draft.strain.toUpperCase()] || STRAIN_DEFAULTS.FAS).max;
+          if (!(Number(parsed.draft.settings.dilCellUl) > 0)) parsed.draft.settings.dilCellUl = 10;
+          if (!(Number(parsed.draft.settings.dilTransferUl) > 0)) parsed.draft.settings.dilTransferUl = 10;
+          if (!(Number(parsed.draft.settings.dilMbUl) > 0)) parsed.draft.settings.dilMbUl = 10;
+          parsed.draft.samples.forEach(smp => { if (typeof smp.showDilutionSteps !== 'boolean') smp.showDilutionSteps = false; });
+          if (!parsed.draft.auditTrail) parsed.draft.auditTrail = [];
+          if (!parsed.draft.runVersion) parsed.draft.runVersion = 1;
+          if (typeof parsed.draft.isDemo !== 'boolean') parsed.draft.isDemo = false;
+          if (typeof parsed.draft.operator !== 'string') parsed.draft.operator = '';
+          if (typeof parsed.draft.activeSampleIdx !== 'number') parsed.draft.activeSampleIdx = 0;
+          if (typeof parsed.draft.showAllCards !== 'boolean') parsed.draft.showAllCards = false;
+          if (!parsed.lastHistorySync) parsed.lastHistorySync = null;
+          if (parsed.draft.samples.length === 0) parsed.draft.samples.push(createBlankSample(''));
+          if (parsed.draft.activeSampleIdx >= parsed.draft.samples.length) {
+            parsed.draft.activeSampleIdx = parsed.draft.samples.length - 1;
+          }
+          return parsed;
+        }
+      } catch (e) { /* fall through */ }
+    }
+    return {
+      toolVersion: TOOL_VERSION,
+      draft: createBlankDraft(),
+      loggedRuns: [],
+      importedHistory: [],
+      lastHistorySync: null,
+      copyHeaders: false
+    };
+  }
+
+  function saveState() {
+    state.toolVersion = TOOL_VERSION;
+    const ok = safeSetStorage(STORAGE_KEY, JSON.stringify(state));
+    const el = document.getElementById('saveStatusText');
+    if (el) {
+      el.textContent = ok ? `Saved ${nowTimeShort()}` : 'Memory only';
+    }
+  }
+
+  // Only record edits AFTER initial entry; ignore Run Setup changes before any sample is entered
+  function recordAudit(field, oldVal, newVal, sample, note, forceLog) {
+    const o = String(oldVal == null ? '' : oldVal).trim();
+    const n = String(newVal == null ? '' : newVal).trim();
+    if (o === n && !forceLog) return;
+    if (o === '' && !forceLog) return;
+    if (!sample && !forceLog && !state.draft.supersedesRunId && !state.draft.samples.some(isSampleTouched)) return;
+    state.draft.auditTrail.push({
+      timestamp: new Date().toISOString(),
+      sampleUid: sample ? sample.uid : null,
+      mouseId: sample ? (sample.mouseId || '(unassigned)') : 'Run',
+      field,
+      oldValue: o,
+      newValue: n,
+      note: note || ''
+    });
+    renderAuditDrawer();
+    saveState();
+  }
+
+  /* ---------------- DF HISTORY, DEDUPLICATION & RECALL ---------------- */
+  function getSupersededRunIds() {
+    const set = new Set();
+    for (const r of state.loggedRuns) {
+      if (r.supersedesRunId) set.add(r.supersedesRunId);
+    }
+    return set;
+  }
+
+  function historyKey(entry) {
+    return [
+      String(entry.experimentId || '').trim().toLowerCase(),
+      String(entry.mouseId || '').trim().toLowerCase(),
+      String(entry.timePoint || '').trim().toLowerCase()
+    ].join('||');
+  }
+
+  // Fix #5 (demo isolation) + Fix #7 (exclude superseded runs)
+  function getAllHistoryEntries(options) {
+    const includeDemo = !!(options && options.includeDemo);
+    const superseded = getSupersededRunIds();
+    const byKey = new Map();
+
+    for (const h of state.importedHistory) {
+      if (h.isDemo && !includeDemo) continue;
+      if (!h.isDemo && includeDemo && options && options.demoOnly) continue;
+      const item = { ...h, experimentId: h.experimentId || '', strain: h.strain || '', source: 'imported' };
+      byKey.set(historyKey(item), item);
+    }
+
+    for (const run of state.loggedRuns) {
+      if (superseded.has(run.runId)) continue; // Fix #7
+      if (run.isDemo && !includeDemo) continue; // Fix #5
+      for (const s of run.samples) {
+        const mId = String(s.mouseId || '').trim();
+        const dfNum = parseFloat(s.df);
+        if (!mId || !Number.isFinite(dfNum) || dfNum <= 0) continue;
+        const c = s.computed || computeSample(s, run.settings);
+        const item = {
+          id: `${run.runId}_${s.uid}`,
+          mouseId: mId,
+          experimentId: run.experimentId || '',
+          strain: run.strain || 'FAS',
+          treatment: s.treatment || '',
+          timePoint: run.timePoint || '',
+          df: dfNum,
+          conc: c.concCellsPerMl,
+          avgCount: c.avgCount,
+          date: run.date || '',
+          loggedAt: run.loggedAt || '',
+          isDemo: !!run.isDemo,
+          source: 'logged'
+        };
+        byKey.set(historyKey(item), item);
+      }
+    }
+    return Array.from(byKey.values());
+  }
+
+  // Merge imported records into state.importedHistory with deduplication & local-logged-run check
+  function mergeHistoryRecords(records) {
+    const idxByKey = new Map();
+    state.importedHistory.forEach((h, i) => {
+      if (!h.isDemo) idxByKey.set(historyKey(h), i);
+    });
+    const superseded = getSupersededRunIds();
+    const loggedKeys = new Set();
+    for (const run of state.loggedRuns) {
+      if (run.isDemo || superseded.has(run.runId)) continue;
+      for (const s of run.samples) {
+        const mId = String(s.mouseId || '').trim();
+        if (!mId) continue;
+        loggedKeys.add(historyKey({ experimentId: run.experimentId || '', mouseId: mId, timePoint: run.timePoint || '' }));
+      }
+    }
+    let added = 0, updated = 0, skipped = 0, skippedLocal = 0;
+
+    for (const rec of records) {
+      const k = historyKey(rec);
+      if (loggedKeys.has(k)) {
+        skippedLocal++;
+        continue;
+      }
+      if (idxByKey.has(k)) {
+        const idx = idxByKey.get(k);
+        const cur = state.importedHistory[idx];
+        const sameDf = cur.df === rec.df;
+        const sameConc = (cur.conc == null && rec.conc == null) ||
+          (Number.isFinite(cur.conc) && Number.isFinite(rec.conc) && Math.abs(cur.conc - rec.conc) <= 1e-6 * Math.max(1, Math.abs(cur.conc)));
+        const sameTrt = String(cur.treatment || '') === String(rec.treatment || '');
+        if (sameDf && sameConc && sameTrt) {
+          skipped++;
+        } else {
+          state.importedHistory[idx] = { ...cur, ...rec, id: cur.id };
+          updated++;
+        }
+      } else {
+        idxByKey.set(k, state.importedHistory.length);
+        state.importedHistory.push(rec);
+        added++;
+      }
+    }
+    if (added > 0 || updated > 0) {
+      state.lastHistorySync = new Date().toISOString();
+    }
+    return { added, updated, skipped, skippedLocal };
+  }
+
+  // Strict Experiment ID + Mouse ID scoping: never recall across different experiments
+  function getHistoryForMouse(mouseId, currentExperimentId, isDemoRun) {
+    const key = String(mouseId || '').trim().toLowerCase();
+    if (!key) return { all: [], scoped: [], otherExpCount: 0 };
+    const all = getAllHistoryEntries({ includeDemo: !!isDemoRun })
+      .filter(e => String(e.mouseId || '').trim().toLowerCase() === key);
+    const sortFn = (a, b) => {
+      const cmp = compareTimePoints(a.timePoint, b.timePoint);
+      if (cmp !== 0) return cmp;
+      return String(a.loggedAt || a.date || '').localeCompare(String(b.loggedAt || b.date || ''));
+    };
+    all.sort(sortFn);
+
+    const expKey = String(currentExperimentId || '').trim().toLowerCase();
+    if (!expKey) {
+      return { all, scoped: [], otherExpCount: all.length };
+    }
+    const sameExp = all.filter(e => String(e.experimentId || '').trim().toLowerCase() === expKey);
+    return { all, scoped: sameExp, otherExpCount: all.length - sameExp.length };
+  }
+
+  // Strictly recall only from SAME Experiment ID + SAME Mouse ID + strictly earlier Time Point
+  function findRecallForSample(mouseId, currentTimePoint, currentExperimentId, isDemoRun) {
+    const { all, scoped, otherExpCount } = getHistoryForMouse(mouseId, currentExperimentId, isDemoRun);
+    if (!all.length) return { history: [], recalled: null, otherExpCount: 0, reason: 'none' };
+    if (!String(currentExperimentId || '').trim()) {
+      return { history: [], recalled: null, otherExpCount, reason: 'needs_exp' };
+    }
+    if (!scoped.length) {
+      return { history: [], recalled: null, otherExpCount, reason: 'diff_exp' };
+    }
+    const curTp = parseTimePoint(currentTimePoint);
+    if (!curTp.valid) {
+      return { history: scoped, recalled: null, otherExpCount, reason: 'needs_tp' };
+    }
+    const candidates = scoped.filter(h => Number.isFinite(h.df) && h.df > 0);
+    const earlier = candidates.filter(h => {
+      const hp = parseTimePoint(h.timePoint);
+      return hp.valid && hp.days < curTp.days;
+    });
+    if (earlier.length) {
+      return { history: scoped, recalled: earlier[earlier.length - 1], otherExpCount, reason: 'recalled' };
+    }
+    return { history: scoped, recalled: null, otherExpCount, reason: 'no_earlier' };
+  }
+
+  function applyDfRecall(sample, force) {
+    const { recalled } = findRecallForSample(sample.mouseId, state.draft.timePoint, state.draft.experimentId, state.draft.isDemo);
+    if (!recalled) {
+      if (sample.dfSource === 'recalled') {
+        sample.df = '';
+      }
+      if (sample.dfSource === 'recalled' || sample.dfSource === 'overridden') {
+        sample.dfSource = 'manual';
+      }
+      sample.dfRecalledValue = null;
+      sample.dfRecalledFromTp = null;
+      sample.dfRecalledFromExp = null;
+      return false;
+    }
+    const fromLabel = recalled.timePoint || 'earlier run';
+    const expTag = recalled.experimentId || '';
+    if (force || sample.df === '' || sample.dfSource === 'recalled') {
+      sample.df = String(recalled.df);
+      sample.dfSource = 'recalled';
+      sample.dfRecalledValue = recalled.df;
+      sample.dfRecalledFromTp = fromLabel;
+      sample.dfRecalledFromExp = expTag;
+      if (!sample.treatment && recalled.treatment) {
+        sample.treatment = recalled.treatment;
+      }
+      return true;
+    } else {
+      sample.dfRecalledValue = recalled.df;
+      sample.dfRecalledFromTp = fromLabel;
+      sample.dfRecalledFromExp = expTag;
+      if (Number(sample.df) !== Number(recalled.df)) {
+        sample.dfSource = 'overridden';
+      }
+      return false;
+    }
+  }
+
+  /* ---------------- GROUPING & EXPORT DATA ---------------- */
+  function groupSamplesByTreatment(samples) {
+    const order = [];
+    const groups = new Map();
+    for (const s of samples) {
+      const key = String(s.treatment || '').trim();
+      if (!groups.has(key)) { groups.set(key, []); order.push(key); }
+      groups.get(key).push(s);
+    }
+    const out = [];
+    for (const k of order) for (const item of groups.get(k)) out.push(item);
+    return out;
+  }
+
+  function getExportHeaders(settings) {
+    return [
+      'Treatment',
+      'ID',
+      'Vol. used for flow (uL)',
+      'Vol. post RBC lysis (mL)',
+      'Cell count (avg)',
+      'Dilution',
+      'Conc. (cells/mL)',
+      'Total non-RBC cells',
+      'non-RBC cells/uL of blood',
+      targetColLabel(settings.targetCells)
+    ];
+  }
+
+  function buildExportRows(samples, settings) {
+    const ordered = groupSamplesByTreatment(samples);
+    return ordered
+      .filter(isSampleTouched)
+      .map(s => {
+        const c = s.computed || computeSample(s, settings);
+        return {
+          sample: s,
+          computed: c,
+          values: [
+            String(s.treatment || '').trim(),
+            String(s.mouseId || '').trim(),
+            Number.isFinite(parseFloat(s.volFlowUl)) ? parseFloat(s.volFlowUl) : '',
+            c.volPostLysisMl !== null ? c.volPostLysisMl : '',
+            c.avgCount !== null ? c.avgCount : '',
+            Number.isFinite(parseFloat(s.df)) ? parseFloat(s.df) : '',
+            c.concCellsPerMl !== null ? c.concCellsPerMl : '',
+            c.totalNonRbcCells !== null ? c.totalNonRbcCells : '',
+            c.nonRbcPerUlBlood !== null ? c.nonRbcPerUlBlood : '',
+            c.volForTargetUl !== null ? c.volForTargetUl : ''
+          ]
+        };
+      });
+  }
+
+  function buildTsv(samples, settings, includeHeaders) {
+    const lines = [];
+    if (includeHeaders) lines.push(getExportHeaders(settings).join('\t'));
+    for (const r of buildExportRows(samples, settings)) {
+      lines.push(r.values.map(v => v === '' ? '' : String(v)).join('\t'));
+    }
+    return lines.join('\n');
+  }
+
+  function buildHistoryTabTsv(entries) {
+    const lines = ['Experiment\tStrain\tTreatment\tMouse ID\tTime Point\tDF\tConc (cells/mL)\tDate'];
+    const sorted = entries.slice().sort((a, b) => {
+      const m = String(a.mouseId || '').localeCompare(String(b.mouseId || ''), undefined, { numeric: true });
+      if (m !== 0) return m;
+      return compareTimePoints(a.timePoint, b.timePoint);
+    });
+    for (const h of sorted) {
+      lines.push([
+        h.experimentId || '',
+        h.strain || '',
+        h.treatment || '',
+        h.mouseId || '',
+        h.timePoint || '',
+        Number.isFinite(h.df) ? String(h.df) : '',
+        Number.isFinite(h.conc) ? String(h.conc) : '',
+        h.date || ''
+      ].join('\t'));
+    }
+    return lines.join('\n');
+  }
+
+  function csvEscape(v) {
+    const s = String(v == null ? '' : v);
+    if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function buildCsv(samples, settings) {
+    const lines = [getExportHeaders(settings).map(csvEscape).join(',')];
+    for (const r of buildExportRows(samples, settings)) {
+      lines.push(r.values.map(csvEscape).join(','));
+    }
+    return lines.join('\r\n');
+  }
+
+  /* ---------------- ZERO-DEPENDENCY REAL .XLSX GENERATOR & READER ---------------- */
+  const CRC_TABLE = (function() {
+    const t = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[i] = c >>> 0;
+    }
+    return t;
+  })();
+
+  function crc32(bytes) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function utf8Bytes(str) { return new TextEncoder().encode(str); }
+
+  function makeZip(entries) {
+    const localParts = [], centralParts = [];
+    let offset = 0;
+    for (const entry of entries) {
+      const nameBytes = utf8Bytes(entry.name);
+      const dataBytes = typeof entry.data === 'string' ? utf8Bytes(entry.data) : entry.data;
+      const crc = crc32(dataBytes);
+      const size = dataBytes.length;
+
+      const lh = new Uint8Array(30 + nameBytes.length);
+      const lv = new DataView(lh.buffer);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true);
+      lv.setUint16(8, 0, true);
+      lv.setUint16(10, 0, true);
+      lv.setUint16(12, 0x5421, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, size, true);
+      lv.setUint32(22, size, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+      lh.set(nameBytes, 30);
+      localParts.push(lh, dataBytes);
+
+      const ch = new Uint8Array(46 + nameBytes.length);
+      const cv = new DataView(ch.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, 0, true);
+      cv.setUint16(14, 0x5421, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, size, true);
+      cv.setUint32(24, size, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      ch.set(nameBytes, 46);
+      centralParts.push(ch);
+      offset += lh.length + size;
+    }
+
+    let centralSize = 0;
+    for (const p of centralParts) centralSize += p.length;
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(8, entries.length, true);
+    ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, centralSize, true);
+    ev.setUint32(16, offset, true);
+
+    const out = new Uint8Array(offset + centralSize + 22);
+    let pos = 0;
+    for (const p of localParts) { out.set(p, pos); pos += p.length; }
+    for (const p of centralParts) { out.set(p, pos); pos += p.length; }
+    out.set(eocd, pos);
+    return out;
+  }
+
+  // Zero-dependency .xlsx ZIP reader (supports STORE and DEFLATE via native DecompressionStream)
+  async function readZipEntries(arrayBuffer) {
+    const bytes = new Uint8Array(arrayBuffer);
+    const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    // Find EOCD signature 0x06054b50
+    let eocdPos = -1;
+    for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+      if (dv.getUint32(i, true) === 0x06054b50) { eocdPos = i; break; }
+    }
+    if (eocdPos < 0) throw new Error('Invalid ZIP/XLSX file');
+
+    const cdEntries = dv.getUint16(eocdPos + 10, true);
+    const cdOffset = dv.getUint32(eocdPos + 16, true);
+    const files = new Map();
+    const td = new TextDecoder('utf-8');
+    let p = cdOffset;
+
+    for (let i = 0; i < cdEntries; i++) {
+      if (dv.getUint32(p, true) !== 0x02014b50) break;
+      const method = dv.getUint16(p + 10, true);
+      const compSize = dv.getUint32(p + 20, true);
+      const nameLen = dv.getUint16(p + 28, true);
+      const extraLen = dv.getUint16(p + 30, true);
+      const commentLen = dv.getUint16(p + 32, true);
+      const localOff = dv.getUint32(p + 42, true);
+      const name = td.decode(bytes.subarray(p + 46, p + 46 + nameLen));
+      p += 46 + nameLen + extraLen + commentLen;
+
+      const lhNameLen = dv.getUint16(localOff + 26, true);
+      const lhExtraLen = dv.getUint16(localOff + 28, true);
+      const dataStart = localOff + 30 + lhNameLen + lhExtraLen;
+      const rawSlice = bytes.subarray(dataStart, dataStart + compSize);
+
+      if (method === 0) {
+        files.set(name, td.decode(rawSlice));
+      } else if (method === 8 && typeof DecompressionStream !== 'undefined') {
+        const ds = new DecompressionStream('deflate-raw');
+        const writer = ds.writable.getWriter();
+        writer.write(rawSlice);
+        writer.close();
+        const buf = await new Response(ds.readable).arrayBuffer();
+        files.set(name, td.decode(new Uint8Array(buf)));
+      }
+    }
+    return files;
+  }
+
+  function xmlUnesc(s) {
+    return String(s || '')
+      .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+      .replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+  }
+
+  function colRefToIdx(ref) {
+    const m = String(ref || '').match(/^([A-Z]+)/i);
+    if (!m) return 0;
+    let idx = 0;
+    for (const ch of m[1].toUpperCase()) idx = idx * 26 + (ch.charCodeAt(0) - 64);
+    return idx - 1;
+  }
+
+  function parseXlsxSheetRows(sheetXml, sharedStrings) {
+    const rows = [];
+    const rowRe = /<row\b[^>]*>([\s\S]*?)<\/row>/g;
+    let rm;
+    while ((rm = rowRe.exec(sheetXml)) !== null) {
+      const cells = [];
+      const cellRe = /<c\b([^>]*)>([\s\S]*?)<\/c>/g;
+      let cm;
+      while ((cm = cellRe.exec(rm[1])) !== null) {
+        const attrs = cm[1], body = cm[2];
+        const rMatch = attrs.match(/\br="([^"]+)"/);
+        const tMatch = attrs.match(/\bt="([^"]+)"/);
+        const cIdx = rMatch ? colRefToIdx(rMatch[1]) : cells.length;
+        const cType = tMatch ? tMatch[1] : 'n';
+        let val = '';
+        if (cType === 'inlineStr') {
+          const tMatches = [...body.matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map(x => xmlUnesc(x[1]));
+          val = tMatches.join('');
+        } else if (cType === 's') {
+          const vm = body.match(/<v>([\s\S]*?)<\/v>/);
+          const sIdx = vm ? parseInt(vm[1], 10) : -1;
+          val = (sIdx >= 0 && sharedStrings[sIdx] != null) ? sharedStrings[sIdx] : '';
+        } else {
+          const vm = body.match(/<v>([\s\S]*?)<\/v>/);
+          val = vm ? xmlUnesc(vm[1]) : '';
+        }
+        cells[cIdx] = val;
+      }
+      if (cells.length) rows.push(cells.map(v => v == null ? '' : String(v)));
+    }
+    return rows;
+  }
+
+  async function parseXlsxHistory(arrayBuffer, defaultTp, defaultExp) {
+    const files = await readZipEntries(arrayBuffer);
+    const sharedStrings = [];
+    if (files.has('xl/sharedStrings.xml')) {
+      const ssXml = files.get('xl/sharedStrings.xml');
+      const siRe = /<si\b[^>]*>([\s\S]*?)<\/si>/g;
+      let sm;
+      while ((sm = siRe.exec(ssXml)) !== null) {
+        const parts = [...sm[1].matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map(x => xmlUnesc(x[1]));
+        sharedStrings.push(parts.join(''));
+      }
+    }
+
+    // Check every worksheet for either a "DF History Snapshot" section or a DF history / Results table
+    const sheetNames = [...files.keys()].filter(k => /^xl\/worksheets\/sheet\d+\.xml$/i.test(k)).sort();
+    let collected = [];
+
+    for (const sName of sheetNames) {
+      const rows = parseXlsxSheetRows(files.get(sName), sharedStrings);
+      // Look for DF History Snapshot section header first
+      const snapIdx = rows.findIndex(r => r.some(c => /df history snapshot/i.test(c)));
+      if (snapIdx >= 0 && snapIdx + 2 < rows.length) {
+        const subText = rows.slice(snapIdx + 1).map(r => r.join('\t')).join('\n');
+        const parsed = parseDelimitedHistory(subText, defaultTp, defaultExp);
+        if (parsed.records.length) {
+          collected = parsed.records;
+          break;
+        }
+      }
+      // Or check if this sheet itself is a "DF history" tab (has Mouse ID + Time Point + DF)
+      const headIdx = rows.findIndex(r => isHeaderRow(r));
+      if (headIdx >= 0) {
+        const subText = rows.slice(headIdx).map(r => r.join('\t')).join('\n');
+        const parsed = parseDelimitedHistory(subText, defaultTp, defaultExp);
+        if (parsed.records.length && parsed.hasTimePointCol) {
+          collected = parsed.records;
+          break;
+        }
+      }
+    }
+    return collected;
+  }
+
+  function xmlEsc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+  }
+
+  function colLetters(idx) {
+    let n = idx + 1, s = '';
+    while (n > 0) {
+      const rem = (n - 1) % 26;
+      s = String.fromCharCode(65 + rem) + s;
+      n = Math.floor((n - 1) / 26);
+    }
+    return s;
+  }
+
+  function buildSheetXml(rowsSpec, colWidths) {
+    let colsXml = '';
+    if (colWidths && colWidths.length) {
+      colsXml = '<cols>' + colWidths.map((w, i) =>
+        `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`
+      ).join('') + '</cols>';
+    }
+    const rowsXml = rowsSpec.map((row, rIdx) => {
+      const rNum = rIdx + 1;
+      const cellsXml = row.map((cell, cIdx) => {
+        if (cell === null || cell === undefined || cell.v === '' || cell.v === null || cell.v === undefined) return '';
+        const ref = colLetters(cIdx) + rNum;
+        const sAttr = cell.s ? ` s="${cell.s}"` : '';
+        if (cell.t === 'n' && typeof cell.v === 'number' && Number.isFinite(cell.v)) {
+          return `<c r="${ref}"${sAttr}><v>${cell.v}</v></c>`;
+        }
+        return `<c r="${ref}" t="inlineStr"${sAttr}><is><t xml:space="preserve">${xmlEsc(cell.v)}</t></is></c>`;
+      }).join('');
+      return `<row r="${rNum}">${cellsXml}</row>`;
+    }).join('');
+
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+${colsXml}
+<sheetData>${rowsXml}</sheetData>
+</worksheet>`;
+  }
+
+  function generateRunXlsxBytes(runRecord) {
+    const headers = getExportHeaders(runRecord.settings);
+    const exportRows = buildExportRows(runRecord.samples, runRecord.settings);
+
+    const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <numFmts count="3">
+    <numFmt numFmtId="164" formatCode="0.00E+00"/>
+    <numFmt numFmtId="165" formatCode="0.000"/>
+    <numFmt numFmtId="166" formatCode="0.0"/>
+  </numFmts>
+  <fonts count="3">
+    <font><sz val="11"/><name val="Arial"/></font>
+    <font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Arial"/></font>
+    <font><b/><sz val="11"/><color rgb="FF0E292B"/><name val="Arial"/></font>
+  </fonts>
+  <fills count="4">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF0E292B"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFB45309"/></patternFill></fill>
+  </fills>
+  <borders count="2">
+    <border><left/><right/><top/><bottom/><diagonal/></border>
+    <border>
+      <left style="thin"><color rgb="FFD4DFDD"/></left>
+      <right style="thin"><color rgb="FFD4DFDD"/></right>
+      <top style="thin"><color rgb="FFD4DFDD"/></top>
+      <bottom style="thin"><color rgb="FFD4DFDD"/></bottom>
+      <diagonal/>
+    </border>
+  </borders>
+  <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+  <cellXfs count="7">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0"/>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+    <xf numFmtId="0" fontId="1" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+    <xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/>
+    <xf numFmtId="165" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/>
+    <xf numFmtId="166" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/>
+    <xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+  </cellXfs>
+</styleSheet>`;
+
+    const resultsRows = [headers.map((h, i) => ({ t: 's', v: h, s: i === 9 ? 2 : 1 }))];
+    for (const r of exportRows) {
+      const v = r.values;
+      const isNumericId = /^\d+$/.test(String(v[1]));
+      resultsRows.push([
+        { t: 's', v: v[0], s: 0 },
+        isNumericId ? { t: 'n', v: Number(v[1]), s: 0 } : { t: 's', v: v[1], s: 0 },
+        { t: typeof v[2] === 'number' ? 'n' : 's', v: v[2], s: 0 },
+        { t: typeof v[3] === 'number' ? 'n' : 's', v: v[3], s: 4 },
+        { t: typeof v[4] === 'number' ? 'n' : 's', v: v[4], s: 0 },
+        { t: typeof v[5] === 'number' ? 'n' : 's', v: v[5], s: 0 },
+        { t: typeof v[6] === 'number' ? 'n' : 's', v: v[6], s: 3 },
+        { t: typeof v[7] === 'number' ? 'n' : 's', v: v[7], s: 3 },
+        { t: typeof v[8] === 'number' ? 'n' : 's', v: v[8], s: 3 },
+        { t: typeof v[9] === 'number' ? 'n' : 's', v: v[9], s: 5 }
+      ]);
+    }
+    const sheet1Xml = buildSheetXml(resultsRows, [20, 12, 22, 22, 16, 12, 18, 20, 24, 20]);
+
+    const flaggedCount = exportRows.filter(r => r.computed.flags.length > 0).length;
+    const versionStr = `v${runRecord.runVersion || 1}` + (runRecord.supersedesRunId ? ` (supersedes ${runRecord.supersedesRunId})` : '');
+    const detailsRows = [
+      [{ t: 's', v: 'Run Metadata', s: 6 }, { t: 's', v: 'Value', s: 6 }],
+      [{ t: 's', v: 'Tool Version', s: 0 }, { t: 's', v: runRecord.toolVersion || TOOL_VERSION, s: 0 }],
+      [{ t: 's', v: 'Run ID', s: 0 }, { t: 's', v: runRecord.runId, s: 0 }],
+      [{ t: 's', v: 'Run Version', s: 0 }, { t: 's', v: versionStr, s: 0 }],
+      [{ t: 's', v: 'Experiment ID', s: 0 }, { t: 's', v: runRecord.experimentId || '(none)', s: 0 }],
+      [{ t: 's', v: 'Mouse Strain', s: 0 }, { t: 's', v: runRecord.strain || 'FAS', s: 0 }],
+      [{ t: 's', v: 'Strain Threshold (cells/uL blood)', s: 0 }, { t: 's', v: (runRecord.settings.strainMin != null && runRecord.settings.strainMax != null) ? `${runRecord.settings.strainMin} to ${runRecord.settings.strainMax}` : 'None set', s: 0 }],
+      [{ t: 's', v: 'Operator', s: 0 }, { t: 's', v: runRecord.operator || '(unspecified)', s: 0 }],
+      [{ t: 's', v: 'Time Point', s: 0 }, { t: 's', v: runRecord.timePoint || '', s: 0 }],
+      [{ t: 's', v: 'Run Date', s: 0 }, { t: 's', v: runRecord.date || '', s: 0 }],
+      [{ t: 's', v: 'Logged At (ISO)', s: 0 }, { t: 's', v: runRecord.loggedAt || new Date().toISOString(), s: 0 }],
+      [{ t: 's', v: 'Target Cells per Well', s: 0 }, { t: 'n', v: Number(runRecord.settings.targetCells) || 300000, s: 0 }],
+      [{ t: 's', v: 'Optimal Range (cells/sq)', s: 0 }, { t: 's', v: `${runRecord.settings.minOpt} to ${runRecord.settings.maxOpt}`, s: 0 }],
+      [{ t: 's', v: 'Samples Logged', s: 0 }, { t: 'n', v: exportRows.length, s: 0 }],
+      [{ t: 's', v: 'Samples with Flags', s: 0 }, { t: 'n', v: flaggedCount, s: 0 }],
+      [{ t: 's', v: 'Notes', s: 0 }, { t: 's', v: runRecord.notes || '', s: 0 }],
+      [],
+      [{ t: 's', v: 'Sample Traceability (Raw Inputs & Flags)', s: 6 }],
+      [
+        { t: 's', v: 'Mouse ID', s: 1 },
+        { t: 's', v: 'Total Count', s: 1 },
+        { t: 's', v: 'Squares', s: 1 },
+        { t: 's', v: 'Vol Post Lysis (uL)', s: 1 },
+        { t: 's', v: 'DF Source', s: 1 },
+        { t: 's', v: 'Flags', s: 1 }
+      ]
+    ];
+
+    for (const r of exportRows) {
+      const s = r.sample;
+      const dfSrc = s.dfSource === 'recalled'
+        ? `Recalled from ${s.dfRecalledFromTp}${s.dfRecalledFromExp ? ` (${s.dfRecalledFromExp})` : ''}`
+        : (s.dfSource === 'overridden' ? `Overridden (recalled ${s.dfRecalledValue} from ${s.dfRecalledFromTp})` : 'Chosen');
+      detailsRows.push([
+        { t: 's', v: s.mouseId || '', s: 0 },
+        { t: Number.isFinite(parseFloat(s.totalCount)) ? 'n' : 's', v: Number.isFinite(parseFloat(s.totalCount)) ? parseFloat(s.totalCount) : '', s: 0 },
+        { t: 'n', v: parseInt(s.squares, 10) || 2, s: 0 },
+        { t: Number.isFinite(parseFloat(s.volPostLysisUl)) ? 'n' : 's', v: Number.isFinite(parseFloat(s.volPostLysisUl)) ? parseFloat(s.volPostLysisUl) : '', s: 0 },
+        { t: 's', v: dfSrc, s: 0 },
+        { t: 's', v: r.computed.flags.map(f => f.text).join('; ') || 'None', s: 0 }
+      ]);
+    }
+
+    detailsRows.push([]);
+    detailsRows.push([{ t: 's', v: 'Edit Audit Trail (Post-Entry Corrections)', s: 6 }]);
+    detailsRows.push([
+      { t: 's', v: 'Timestamp (ISO)', s: 1 },
+      { t: 's', v: 'Mouse ID / Scope', s: 1 },
+      { t: 's', v: 'Field', s: 1 },
+      { t: 's', v: 'Old Value', s: 1 },
+      { t: 's', v: 'New Value', s: 1 },
+      { t: 's', v: 'Note', s: 1 }
+    ]);
+
+    const trail = runRecord.auditTrail || [];
+    if (!trail.length) {
+      detailsRows.push([{ t: 's', v: 'No post-entry edits recorded', s: 0 }]);
+    } else {
+      for (const a of trail) {
+        detailsRows.push([
+          { t: 's', v: a.timestamp, s: 0 },
+          { t: 's', v: a.mouseId, s: 0 },
+          { t: 's', v: a.field, s: 0 },
+          { t: 's', v: a.oldValue, s: 0 },
+          { t: 's', v: a.newValue, s: 0 },
+          { t: 's', v: a.note || '', s: 0 }
+        ]);
+      }
+    }
+
+    const histSnap = runRecord.historySnapshot || getAllHistoryEntries({ includeDemo: !!runRecord.isDemo });
+    detailsRows.push([]);
+    detailsRows.push([{ t: 's', v: 'DF History Snapshot (Import this .xlsx or paste into shared Excel DF history tab)', s: 6 }]);
+    detailsRows.push([
+      { t: 's', v: 'Experiment', s: 1 },
+      { t: 's', v: 'Strain', s: 1 },
+      { t: 's', v: 'Treatment', s: 1 },
+      { t: 's', v: 'Mouse ID', s: 1 },
+      { t: 's', v: 'Time Point', s: 1 },
+      { t: 's', v: 'DF', s: 1 },
+      { t: 's', v: 'Conc (cells/mL)', s: 1 },
+      { t: 's', v: 'Date', s: 1 }
+    ]);
+    for (const h of histSnap) {
+      detailsRows.push([
+        { t: 's', v: h.experimentId || '', s: 0 },
+        { t: 's', v: h.strain || '', s: 0 },
+        { t: 's', v: h.treatment || '', s: 0 },
+        { t: 's', v: h.mouseId || '', s: 0 },
+        { t: 's', v: h.timePoint || '', s: 0 },
+        { t: Number.isFinite(h.df) ? 'n' : 's', v: Number.isFinite(h.df) ? h.df : '', s: 0 },
+        { t: Number.isFinite(h.conc) ? 'n' : 's', v: Number.isFinite(h.conc) ? h.conc : '', s: 3 },
+        { t: 's', v: h.date || '', s: 0 }
+      ]);
+    }
+
+    const sheet2Xml = buildSheetXml(detailsRows, [26, 12, 20, 14, 16, 18, 24, 14]);
+
+    const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+</Types>`;
+    const rootRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+    const workbookXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets>
+    <sheet name="Results" sheetId="1" r:id="rId1"/>
+    <sheet name="Run details" sheetId="2" r:id="rId2"/>
+  </sheets>
+</workbook>`;
+    const workbookRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>
+  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+
+    return makeZip([
+      { name: '[Content_Types].xml', data: contentTypes },
+      { name: '_rels/.rels', data: rootRels },
+      { name: 'xl/workbook.xml', data: workbookXml },
+      { name: 'xl/_rels/workbook.xml.rels', data: workbookRels },
+      { name: 'xl/styles.xml', data: stylesXml },
+      { name: 'xl/worksheets/sheet1.xml', data: sheet1Xml },
+      { name: 'xl/worksheets/sheet2.xml', data: sheet2Xml }
+    ]);
+  }
+
+  /* ---------------- SHARE / DOWNLOAD / COPY HELPERS ---------------- */
+  function safeFilePart(s, fallback) {
+    const clean = String(s || '').trim().replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '');
+    return clean || fallback;
+  }
+
+  function makeRunFilename(run, ext) {
+    const exp = safeFilePart(run.experimentId, 'CellQC');
+    const tp = safeFilePart(run.timePoint, 'Run');
+    const dt = safeFilePart(run.date, todayIso());
+    const ver = (run.runVersion && run.runVersion > 1) ? `_v${run.runVersion}` : '';
+    return `${exp}_${tp}_${dt}${ver}.${ext}`;
+  }
+
+  async function shareOrDownloadBlob(blob, filename, mimeType, shareTitle) {
+    const file = new File([blob], filename, { type: mimeType });
+    if (navigator.share && navigator.canShare) {
+      try {
+        if (navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: shareTitle || filename,
+            text: `Flow QC Logbook export (${filename})`
+          });
+          showToast(`Shared ${filename}`);
+          return 'shared';
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          showToast('Share cancelled — file still logged locally');
+          return 'cancelled';
+        }
+      }
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showToast(`Downloaded ${filename}`);
+    return 'downloaded';
+  }
+
+  async function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* fall back */ }
+    }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove();
+    return ok;
+  }
+
+  /* ---------------- UI HELPERS ---------------- */
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+  }
+
+  function openConfirm(title, message, onConfirm) {
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalMessage').textContent = message;
+    modalCallback = onConfirm;
+    document.getElementById('confirmModal').classList.add('open');
+  }
+
+  function closeConfirm() {
+    document.getElementById('confirmModal').classList.remove('open');
+    modalCallback = null;
+  }
+
+  /* ---------------- RENDERING ---------------- */
+  function renderAll() {
+    renderHeaderAndBadges();
+    renderRunSetup();
+    renderSampleSwitcher();
+    renderSamples();
+    renderResultsTable();
+    renderAuditDrawer();
+    renderHistoryView();
+    renderLoggedRuns();
+  }
+
+  function renderHeaderAndBadges() {
+    document.getElementById('versionPill').textContent = `v${TOOL_VERSION}`;
+    document.getElementById('badgeCurrent').textContent = state.draft.samples.length;
+    const uniqueMice = new Set(getAllHistoryEntries({ includeDemo: false }).map(e => e.mouseId.toLowerCase()));
+    document.getElementById('badgeHistory').textContent = uniqueMice.size;
+    document.getElementById('badgeLogged').textContent = state.loggedRuns.length;
+
+    const hint = document.getElementById('shareSupportHint');
+    if (hint) {
+      const canFileShare = !!(navigator.share && navigator.canShare);
+      hint.textContent = canFileShare ? 'Phone Share Sheet ready (WhatsApp / Email)' : 'Direct file download mode';
+    }
+  }
+
+  function renderRunSetup() {
+    const d = state.draft;
+    const setIfDiff = (id, val) => {
+      const el = document.getElementById(id);
+      if (el && el.value !== String(val == null ? '' : val)) el.value = String(val == null ? '' : val);
+    };
+    setIfDiff('runExpId', d.experimentId);
+    setIfDiff('runStrain', d.strain);
+    setIfDiff('runOperator', d.operator);
+    setIfDiff('runDate', d.date);
+    setIfDiff('runTimePoint', d.timePoint);
+    setIfDiff('runNotes', d.notes);
+    setIfDiff('settingTarget', d.settings.targetCells);
+    setIfDiff('settingMinOpt', d.settings.minOpt);
+    setIfDiff('settingMaxOpt', d.settings.maxOpt);
+    setIfDiff('settingStrainMin', d.settings.strainMin == null ? '' : d.settings.strainMin);
+    setIfDiff('settingStrainMax', d.settings.strainMax == null ? '' : d.settings.strainMax);
+    setIfDiff('settingDilCell', d.settings.dilCellUl == null ? 10 : d.settings.dilCellUl);
+    setIfDiff('settingDilTransfer', d.settings.dilTransferUl == null ? 10 : d.settings.dilTransferUl);
+    setIfDiff('settingDilMb', d.settings.dilMbUl == null ? 10 : d.settings.dilMbUl);
+
+    document.querySelectorAll('#strainChips .chip').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.strain.toUpperCase() === String(d.strain || '').trim().toUpperCase());
+    });
+    const srLbl = document.getElementById('strainRangeLabel');
+    if (srLbl) {
+      const hasRange = d.settings.strainMin !== null && d.settings.strainMin !== '' && d.settings.strainMax !== null && d.settings.strainMax !== '';
+      if (!hasRange) {
+        srLbl.textContent = 'No default range — set in Run Settings';
+      } else {
+        const mn = Number(d.settings.strainMin), mx = Number(d.settings.strainMax);
+        const minK = (mn / 1000).toFixed(mn % 1000 === 0 ? 0 : 1) + 'k';
+        const maxK = (mx / 1000).toFixed(mx % 1000 === 0 ? 0 : 1) + 'k';
+        srLbl.textContent = `Optimal: ${minK}–${maxK} /µL blood`;
+      }
+    }
+
+    const demoWrap = document.getElementById('demoBannerWrap');
+    if (demoWrap) {
+      if (d.isDemo) {
+        demoWrap.innerHTML = `<div class="status-banner"><span><strong>Demo Mode:</strong> Illustrative mice 101–104 are isolated from real DF history.</span><button type="button" class="btn btn-secondary btn-sm" id="btnExitDemo">Exit &amp; Clear Demo</button></div>`;
+        document.getElementById('btnExitDemo').addEventListener('click', exitDemoMode);
+      } else {
+        demoWrap.innerHTML = '';
+      }
+    }
+
+    const amendWrap = document.getElementById('amendBannerWrap');
+    if (amendWrap) {
+      if (d.supersedesRunId) {
+        amendWrap.innerHTML = `<div class="status-banner"><span>Amending logged run — saving creates <strong>v${d.runVersion}</strong> (original stays read-only &amp; excluded from DF recall).</span></div>`;
+      } else {
+        amendWrap.innerHTML = '';
+      }
+    }
+
+    const parsed = parseTimePoint(d.timePoint);
+    const tpLbl = document.getElementById('tpParsedLabel');
+    if (tpLbl) {
+      if (!d.timePoint) tpLbl.textContent = '';
+      else if (parsed.valid) tpLbl.textContent = `Sort order: Day ${Number.isInteger(parsed.days) ? parsed.days : parsed.days.toFixed(2)}`;
+      else tpLbl.textContent = 'Custom label';
+    }
+
+    document.querySelectorAll('#tpChips .chip').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tp.toUpperCase() === String(d.timePoint || '').trim().toUpperCase());
+    });
+
+    const tShort = Number(d.settings.targetCells) === 300000 ? '3×10⁵' : Number(d.settings.targetCells).toExponential(1);
+    document.getElementById('settingsSummary').textContent = `${tShort} · ${d.settings.minOpt}–${d.settings.maxOpt}/sq`;
+    document.getElementById('chkCopyHeaders').checked = !!state.copyHeaders;
+  }
+
+  function renderSampleSwitcher() {
+    const d = state.draft;
+    if (d.activeSampleIdx < 0) d.activeSampleIdx = 0;
+    if (d.activeSampleIdx >= d.samples.length) d.activeSampleIdx = d.samples.length - 1;
+
+    document.getElementById('switcherHeading').textContent = d.showAllCards
+      ? `Showing all ${d.samples.length} samples`
+      : `Sample ${d.activeSampleIdx + 1} of ${d.samples.length}`;
+    document.getElementById('btnToggleCardMode').textContent = d.showAllCards ? 'One card at a time' : 'Show all cards';
+
+    document.getElementById('switcherPills').innerHTML = d.samples.map((s, idx) => {
+      const c = computeSample(s, d.settings);
+      const chamber = CHAMBER_LABELS[idx % 4];
+      const label = s.mouseId ? `${idx + 1} · #${escHtml(s.mouseId)}` : `${idx + 1} · ${chamber}`;
+      const activeCls = (!d.showAllCards && idx === d.activeSampleIdx) ? 'active' : '';
+      return `<button type="button" class="sample-pill ${activeCls}" data-switch-idx="${idx}"><span class="status-dot ${c.rangeStatus}"></span>${label}</button>`;
+    }).join('');
+
+    const pager = document.getElementById('cardPager');
+    if (d.showAllCards || d.samples.length <= 1) {
+      pager.style.display = 'none';
+    } else {
+      pager.style.display = 'grid';
+      document.getElementById('btnPrevSample').disabled = d.activeSampleIdx === 0;
+      document.getElementById('btnNextSample').disabled = d.activeSampleIdx === d.samples.length - 1;
+    }
+  }
+
+  function buildRecallHtml(s, d) {
+    const { history, recalled, otherExpCount, reason } = findRecallForSample(s.mouseId, d.timePoint, d.experimentId, d.isDemo);
+    if (!(history.length > 0 || reason === 'needs_exp' || reason === 'diff_exp')) return { html: '', recalled };
+    let statusMsg = 'History on file';
+    if (s.dfSource === 'recalled' && recalled) {
+      statusMsg = `DF ${s.df} recalled from ${escHtml(d.experimentId)} · ${escHtml(s.dfRecalledFromTp)}`;
+    } else if (s.dfSource === 'overridden' && recalled) {
+      statusMsg = `DF ${escHtml(s.df)} (overridden; was ${recalled.df} at ${escHtml(recalled.timePoint || 'earlier')})`;
+    } else if (reason === 'needs_exp') {
+      statusMsg = `Mouse #${escHtml(s.mouseId)} exists in history — enter Experiment ID above to recall DF`;
+    } else if (reason === 'diff_exp') {
+      statusMsg = `No history for #${escHtml(s.mouseId)} in ${escHtml(d.experimentId)} (${otherExpCount} in other experiment${otherExpCount === 1 ? '' : 's'} — not recalled)`;
+    } else if (reason === 'needs_tp') {
+      statusMsg = `History found in ${escHtml(d.experimentId)} — enter Time Point above to recall earlier DF`;
+    } else if (reason === 'no_earlier') {
+      statusMsg = `No earlier time point in ${escHtml(d.experimentId)} before ${escHtml(d.timePoint)} — choose DF manually`;
+    } else if (recalled) {
+      statusMsg = `Earlier DF ${recalled.df} (${escHtml(recalled.timePoint || 'earlier')})`;
+    }
+    const resetBtn = (s.dfSource === 'overridden' && recalled)
+      ? `<button type="button" class="inline-link-btn" data-action="resetDf" data-uid="${s.uid}">Use DF ${recalled.df}</button>`
+      : '';
+    const pills = history.map(h =>
+      `<span class="recall-pill mono">${h.experimentId ? `${escHtml(h.experimentId)} · ` : ''}${h.strain ? `${escHtml(h.strain)} · ` : ''}<strong>${escHtml(h.timePoint || '?')}</strong>: DF ${h.df || '?'} · ${fmtSci(h.conc)}</span>`
+    ).join('');
+    return {
+      recalled,
+      html: `<div class="recall-box"><div class="recall-top"><span>${statusMsg}</span>${resetBtn}</div>${pills ? `<div class="recall-history">${pills}</div>` : ''}</div>`
+    };
+  }
+
+  function buildPerSquareHintHtml(s, c) {
+    if (!s.perSquareMode || !c.partialSquares) return '';
+    const sqCount = Math.max(1, Math.min(9, parseInt(s.squares, 10) || 2));
+    return `<div class="subtle-text" style="margin-top:4px; color:var(--amber-ink); font-weight:600;">Enter all ${sqCount} squares (${c.filledSquaresCount}/${sqCount} filled) to calculate.</div>`;
+  }
+
+  function renderSamples() {
+    const container = document.getElementById('samplesContainer');
+    container.innerHTML = '';
+    const d = state.draft;
+    const indices = d.showAllCards ? d.samples.map((_, i) => i) : [d.activeSampleIdx];
+
+    indices.forEach((idx) => {
+      const s = d.samples[idx];
+      if (!s) return;
+      const c = computeSample(s, d.settings);
+      const batchNum = Math.floor(idx / 4) + 1;
+      const chamber = CHAMBER_LABELS[idx % 4];
+      const { html: recallHtml, recalled } = buildRecallHtml(s, d);
+      const isCustomDf = s.df !== '' && !DF_PRESETS.includes(Number(s.df));
+
+      const card = document.createElement('div');
+      card.className = `card sample-card status-${c.rangeStatus}`;
+      card.dataset.uid = s.uid;
+
+      const volMlPreview = c.volPostLysisMl !== null ? `= ${fmtNum(c.volPostLysisMl, 3)} mL` : '';
+
+      let perSquareHtml = '';
+      if (s.perSquareMode) {
+        const sqCount = Math.max(1, Math.min(9, parseInt(s.squares, 10) || 2));
+        const sqInputs = [];
+        for (let q = 0; q < sqCount; q++) {
+          const val = (s.squareCounts && s.squareCounts[q] != null) ? s.squareCounts[q] : '';
+          sqInputs.push(`<input type="number" inputmode="numeric" min="0" placeholder="Sq ${q + 1}" value="${escHtml(val)}" data-field="squareItem" data-sq="${q}" data-uid="${s.uid}">`);
+        }
+        perSquareHtml = `<div class="per-sq-grid">${sqInputs.join('')}</div><div data-role="perSquareHintWrap">${buildPerSquareHintHtml(s, c)}</div>`;
+      }
+
+      const flagsHtml = c.flags.length
+        ? `<div class="flag-list">${c.flags.map(f => `<div class="flag flag-${f.type}">${escHtml(f.text)}</div>`).join('')}</div>`
+        : (c.rangeStatus === 'ok' ? `<div class="flag-list"><div class="flag flag-green">Optimal range (${fmtNum(c.avgCount, 1)}/sq)</div></div>` : '');
+
+      const pipetteDisplay = c.volForTargetUl !== null ? `${fmtNum(c.volForTargetUl, 1)} µL` : '—';
+
+      card.innerHTML = `
+        <div class="sample-head">
+          <div class="sample-num">
+            <span>Sample ${idx + 1}</span>
+            <span class="chamber-pill mono">B${batchNum} · ${chamber}</span>
+          </div>
+          ${d.samples.length > 1 ? `<button type="button" class="btn btn-danger-outline btn-sm" data-action="deleteSample" data-uid="${s.uid}">Remove</button>` : ''}
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>Treatment Group</label>
+            <input type="text" placeholder="e.g. Control" value="${escHtml(s.treatment)}" data-field="treatment" data-uid="${s.uid}" autocomplete="off">
+          </div>
+          <div class="field">
+            <label>Mouse ID</label>
+            <input type="text" inputmode="numeric" placeholder="e.g. 101" value="${escHtml(s.mouseId)}" data-field="mouseId" data-uid="${s.uid}" autocomplete="off">
+          </div>
+        </div>
+
+        <div data-role="recallWrap">${recallHtml}</div>
+
+        <div class="grid-2" style="margin-top:10px;">
+          <div class="field">
+            <label><span>Blood vol (µL)</span><span class="subtle-text">default 100</span></label>
+            <input type="number" inputmode="decimal" step="any" min="0" placeholder="100" value="${escHtml(s.volFlowUl)}" data-field="volFlowUl" data-uid="${s.uid}">
+          </div>
+          <div class="field">
+            <label><span>Post-lysis vol (µL)</span><span class="subtle-text mono" data-role="mlPreview">${volMlPreview}</span></label>
+            <input type="number" inputmode="decimal" step="any" min="0" placeholder="e.g. 201" value="${escHtml(s.volPostLysisUl)}" data-field="volPostLysisUl" data-uid="${s.uid}">
+          </div>
+        </div>
+
+        <div style="margin-top:10px;">
+          <div class="field">
+            <label><span>Dilution Factor (DF)</span><span class="subtle-text" data-role="dfSubLabel">${s.dfSource === 'recalled' ? 'Recalled (tap to override)' : 'Tap 10, 20 or 40'}</span></label>
+            <div class="seg-group">
+              ${DF_PRESETS.map(v => `
+                <button type="button" class="seg-btn ${Number(s.df) === v ? 'active' : ''} ${recalled && Number(recalled.df) === v ? 'recalled' : ''}" data-action="setDf" data-df="${v}" data-uid="${s.uid}">${v}×</button>
+              `).join('')}
+              <input type="number" inputmode="decimal" step="any" min="1" placeholder="Other" value="${isCustomDf ? escHtml(s.df) : ''}" data-field="dfCustom" data-uid="${s.uid}" aria-label="Custom DF" style="min-height:48px; text-align:center; padding:8px 6px;">
+            </div>
+            <div class="dilution-toggle-row">
+              <button type="button" class="dilution-toggle-btn" data-action="toggleDilutionSteps" data-uid="${s.uid}" aria-expanded="${s.showDilutionSteps ? 'true' : 'false'}">${s.showDilutionSteps ? 'Hide dilution steps' : 'Show dilution steps'}</button>
+            </div>
+            <div class="dilution-card" data-role="dilutionCard" ${s.showDilutionSteps ? '' : 'hidden'}>${buildDilutionCardInnerHtml(s, d.settings)}</div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:10px;">
+          <div class="field">
+            <label>
+              <span>Total cells counted</span>
+              <button type="button" class="inline-link-btn" data-action="togglePerSquare" data-uid="${s.uid}">${s.perSquareMode ? 'Single total' : 'Per square'}</button>
+            </label>
+            <input type="number" inputmode="numeric" step="any" min="0" placeholder="${s.perSquareMode ? 'Auto-summed' : 'e.g. 116'}" value="${escHtml(s.totalCount)}" data-field="totalCount" data-uid="${s.uid}" ${s.perSquareMode ? 'readonly' : ''}>
+          </div>
+          <div class="field">
+            <label><span>Squares counted</span><span class="subtle-text">default 2</span></label>
+            <div class="seg-group">
+              ${[1, 2, 3, 4].map(sq => `
+                <button type="button" class="seg-btn ${Number(s.squares) === sq ? 'active' : ''}" data-action="setSquares" data-sq="${sq}" data-uid="${s.uid}">${sq}</button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div data-role="perSquareWrap">${perSquareHtml}</div>
+
+        <div class="result-box" data-role="resultBox">
+          <div class="result-headline">
+            <span class="pipette-label">Pipette for ${Number(d.settings.targetCells) === 300000 ? '3×10⁵' : Number(d.settings.targetCells).toExponential(1)} cells</span>
+            <span class="pipette-val mono" data-role="pipetteVal">${pipetteDisplay}</span>
+          </div>
+          <div class="result-metrics">
+            <div class="metric-item"><span class="metric-k">Avg/sq</span><span class="metric-v mono" data-role="avgVal">${c.avgCount !== null ? fmtNum(c.avgCount, 2) : '—'}</span></div>
+            <div class="metric-item"><span class="metric-k">Conc/mL</span><span class="metric-v mono" data-role="concVal">${fmtSci(c.concCellsPerMl)}</span></div>
+            <div class="metric-item"><span class="metric-k">Total non-RBC</span><span class="metric-v mono" data-role="totalVal">${fmtSci(c.totalNonRbcCells)}</span></div>
+            <div class="metric-item"><span class="metric-k">Cells/µL blood</span><span class="metric-v mono" data-role="perUlVal">${fmtSci(c.nonRbcPerUlBlood)}</span></div>
+          </div>
+        </div>
+
+        <div data-role="flagsWrap">${flagsHtml}</div>
+      `;
+
+      container.appendChild(card);
+    });
+  }
+
+  function updateSampleCardLive(uidKey) {
+    const s = state.draft.samples.find(x => x.uid === uidKey);
+    const card = document.querySelector(`.sample-card[data-uid="${uidKey}"]`);
+    if (!s || !card) return;
+
+    const c = computeSample(s, state.draft.settings);
+    card.className = `card sample-card status-${c.rangeStatus}`;
+    const q = (role) => card.querySelector(`[data-role="${role}"]`);
+    if (q('mlPreview')) q('mlPreview').textContent = c.volPostLysisMl !== null ? `= ${fmtNum(c.volPostLysisMl, 3)} mL` : '';
+    if (q('pipetteVal')) q('pipetteVal').textContent = c.volForTargetUl !== null ? `${fmtNum(c.volForTargetUl, 1)} µL` : '—';
+    if (q('avgVal')) q('avgVal').textContent = c.avgCount !== null ? fmtNum(c.avgCount, 2) : '—';
+    if (q('concVal')) q('concVal').textContent = fmtSci(c.concCellsPerMl);
+    if (q('totalVal')) q('totalVal').textContent = fmtSci(c.totalNonRbcCells);
+    if (q('perUlVal')) q('perUlVal').textContent = fmtSci(c.nonRbcPerUlBlood);
+    if (q('perSquareHintWrap')) q('perSquareHintWrap').innerHTML = buildPerSquareHintHtml(s, c);
+    if (q('dilutionCard')) q('dilutionCard').innerHTML = buildDilutionCardInnerHtml(s, state.draft.settings);
+    if (q('flagsWrap')) {
+      q('flagsWrap').innerHTML = c.flags.length
+        ? `<div class="flag-list">${c.flags.map(f => `<div class="flag flag-${f.type}">${escHtml(f.text)}</div>`).join('')}</div>`
+        : (c.rangeStatus === 'ok' ? `<div class="flag-list"><div class="flag flag-green">Optimal range (${fmtNum(c.avgCount, 1)}/sq)</div></div>` : '');
+    }
+    renderSampleSwitcher();
+    renderResultsTable();
+  }
+
+  // Fix #1: Update recall banner, DF buttons, treatment, and metrics IN PLACE so focus on the next tapped input is never lost
+  function updateSampleRecallAndDfInPlace(uidKey) {
+    const s = state.draft.samples.find(x => x.uid === uidKey);
+    const card = document.querySelector(`.sample-card[data-uid="${uidKey}"]`);
+    if (!s || !card) return;
+    const { html, recalled } = buildRecallHtml(s, state.draft);
+    const recallWrap = card.querySelector('[data-role="recallWrap"]');
+    if (recallWrap) recallWrap.innerHTML = html;
+    const dfSub = card.querySelector('[data-role="dfSubLabel"]');
+    if (dfSub) dfSub.textContent = s.dfSource === 'recalled' ? 'Recalled (tap to override)' : 'Tap 10, 20 or 40';
+    card.querySelectorAll('[data-action="setDf"]').forEach(b => {
+      const v = Number(b.dataset.df);
+      b.classList.toggle('active', s.df !== '' && Number(s.df) === v);
+      b.classList.toggle('recalled', !!(recalled && Number(recalled.df) === v));
+    });
+    const customDfEl = card.querySelector('input[data-field="dfCustom"]');
+    const isCustomDf = s.df !== '' && !DF_PRESETS.includes(Number(s.df));
+    if (customDfEl && document.activeElement !== customDfEl) {
+      customDfEl.value = isCustomDf ? s.df : '';
+    }
+    const trtEl = card.querySelector('input[data-field="treatment"]');
+    if (trtEl && document.activeElement !== trtEl && trtEl.value !== s.treatment) {
+      trtEl.value = s.treatment;
+    }
+    updateSampleCardLive(uidKey);
+  }
+
+  function updateDilutionCardInPlace(uidKey) {
+    const s = state.draft.samples.find(x => x.uid === uidKey);
+    const card = document.querySelector(`.sample-card[data-uid="${uidKey}"]`);
+    if (!s || !card) return;
+    const btn = card.querySelector('[data-action="toggleDilutionSteps"]');
+    if (btn) {
+      btn.textContent = s.showDilutionSteps ? 'Hide dilution steps' : 'Show dilution steps';
+      btn.setAttribute('aria-expanded', s.showDilutionSteps ? 'true' : 'false');
+    }
+    const box = card.querySelector('[data-role="dilutionCard"]');
+    if (box) {
+      box.innerHTML = buildDilutionCardInnerHtml(s, state.draft.settings);
+      if (s.showDilutionSteps) box.removeAttribute('hidden');
+      else box.setAttribute('hidden', '');
+    }
+  }
+
+  function renderResultsTable() {
+    const wrap = document.getElementById('resultsTableWrap');
+    const rows = buildExportRows(state.draft.samples, state.draft.settings);
+    const ready = rows.filter(r => r.computed.complete).length;
+    document.getElementById('validCountLabel').textContent = `${ready} of ${state.draft.samples.length} ready`;
+
+    if (!rows.length) {
+      wrap.innerHTML = `<div class="empty-state">Enter sample counts above to populate the lab Excel table.</div>`;
+      return;
+    }
+    const headers = getExportHeaders(state.draft.settings);
+    const ths = headers.map((h, i) => `<th class="${i === 9 ? 'extra-col' : ''}">${escHtml(h)}</th>`).join('');
+    const trs = rows.map(r => {
+      const v = r.values;
+      const cls = r.computed.rangeStatus === 'dense' ? 'row-dense' : ((r.computed.rangeStatus === 'low' || r.computed.strainOutOfRange) ? 'row-low' : '');
+      return `<tr class="${cls}">
+        <td>${escHtml(v[0])}</td>
+        <td class="mono">${escHtml(v[1])}</td>
+        <td class="mono">${v[2] === '' ? '—' : v[2]}</td>
+        <td class="mono">${v[3] === '' ? '—' : fmtNum(v[3], 3)}</td>
+        <td class="mono">${v[4] === '' ? '—' : fmtNum(v[4], 2)}</td>
+        <td class="mono">${v[5] === '' ? '—' : v[5]}</td>
+        <td class="mono">${v[6] === '' ? '—' : fmtSci(v[6])}</td>
+        <td class="mono">${v[7] === '' ? '—' : fmtSci(v[7])}</td>
+        <td class="mono">${v[8] === '' ? '—' : fmtSci(v[8])}</td>
+        <td class="mono"><strong>${v[9] === '' ? '—' : fmtNum(v[9], 1)}</strong></td>
+      </tr>`;
+    }).join('');
+    wrap.innerHTML = `<table><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
+  }
+
+  function renderAuditDrawer() {
+    const trail = state.draft.auditTrail || [];
+    document.getElementById('draftAuditCount').textContent = `${trail.length} ${trail.length === 1 ? 'edit' : 'edits'}`;
+    const body = document.getElementById('draftAuditBody');
+    if (!trail.length) {
+      body.innerHTML = `<div class="subtle-text" style="padding-top:10px;">No post-entry edits recorded in this run yet.</div>`;
+      return;
+    }
+    body.innerHTML = trail.slice().reverse().map(a => `
+      <div class="audit-item">
+        <div><strong>${escHtml(a.mouseId)}</strong> · ${escHtml(a.field)}: <span class="mono">${escHtml(a.oldValue || '∅')} → ${escHtml(a.newValue || '∅')}</span></div>
+        ${a.note ? `<div class="subtle-text">${escHtml(a.note)}</div>` : ''}
+        <div class="audit-time mono">${escHtml(a.timestamp)}</div>
+      </div>
+    `).join('');
+  }
+
+  function renderHistoryView() {
+    const syncLbl = document.getElementById('lastSyncLabel');
+    if (syncLbl) {
+      syncLbl.textContent = state.lastHistorySync
+        ? `Last history sync: ${new Date(state.lastHistorySync).toLocaleString()}`
+        : 'Last history sync: Never';
+    }
+
+    const wrap = document.getElementById('historyListWrap');
+    const q = String(document.getElementById('historySearch')?.value || '').trim().toLowerCase();
+    const all = getAllHistoryEntries({ includeDemo: false });
+
+    const byMouse = new Map();
+    for (const e of all) {
+      const k = e.mouseId.trim();
+      if (!byMouse.has(k)) byMouse.set(k, []);
+      byMouse.get(k).push(e);
+    }
+
+    const keys = Array.from(byMouse.keys()).filter(k => {
+      if (!q) return true;
+      if (k.toLowerCase().includes(q)) return true;
+      return byMouse.get(k).some(e =>
+        String(e.treatment || '').toLowerCase().includes(q) ||
+        String(e.experimentId || '').toLowerCase().includes(q)
+      );
+    }).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+    if (!keys.length) {
+      wrap.innerHTML = `<div class="empty-state">No real mouse DF history stored yet. Paste rows from the shared Excel DF history tab, import a colleague's .xlsx, or log a run.</div>`;
+      return;
+    }
+
+    wrap.innerHTML = keys.map(mId => {
+      const items = byMouse.get(mId).slice().sort((a, b) => compareTimePoints(a.timePoint, b.timePoint));
+      const trt = items[items.length - 1].treatment || '';
+      const pills = items.map(it =>
+        `<span class="recall-pill mono">${it.experimentId ? `${escHtml(it.experimentId)} · ` : ''}${it.strain ? `${escHtml(it.strain)} · ` : ''}<strong>${escHtml(it.timePoint || '?')}</strong> · DF ${it.df || '?'} · ${fmtSci(it.conc)}</span>`
+      ).join('');
+      return `
+        <div style="padding:10px 0; border-bottom:1px solid var(--border);">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <strong>Mouse ${escHtml(mId)}</strong>
+            <span class="subtle-text">${escHtml(trt)}</span>
+          </div>
+          <div class="recall-history">${pills}</div>
+        </div>`;
+    }).join('');
+  }
+
+  function renderLoggedRuns() {
+    const container = document.getElementById('loggedRunsContainer');
+    if (!state.loggedRuns.length) {
+      container.innerHTML = `<div class="card"><div class="empty-state">No runs logged yet. Tap <strong>Log Run &amp; Share .xlsx</strong> on the Current Run tab to lock a run here.</div></div>`;
+      return;
+    }
+    const superseded = getSupersededRunIds();
+
+    container.innerHTML = state.loggedRuns.slice().reverse().map(run => {
+      const rows = buildExportRows(run.samples, run.settings);
+      const headers = getExportHeaders(run.settings);
+      const ths = headers.map((h, i) => `<th class="${i === 9 ? 'extra-col' : ''}">${escHtml(h)}</th>`).join('');
+      const trs = rows.map(r => {
+        const v = r.values;
+        return `<tr>
+          <td>${escHtml(v[0])}</td>
+          <td class="mono">${escHtml(v[1])}</td>
+          <td class="mono">${v[2] === '' ? '—' : v[2]}</td>
+          <td class="mono">${v[3] === '' ? '—' : fmtNum(v[3], 3)}</td>
+          <td class="mono">${v[4] === '' ? '—' : fmtNum(v[4], 2)}</td>
+          <td class="mono">${v[5] === '' ? '—' : v[5]}</td>
+          <td class="mono">${v[6] === '' ? '—' : fmtSci(v[6])}</td>
+          <td class="mono">${v[7] === '' ? '—' : fmtSci(v[7])}</td>
+          <td class="mono">${v[8] === '' ? '—' : fmtSci(v[8])}</td>
+          <td class="mono"><strong>${v[9] === '' ? '—' : fmtNum(v[9], 1)}</strong></td>
+        </tr>`;
+      }).join('');
+
+      const auditHtml = (run.auditTrail || []).length
+        ? run.auditTrail.map(a => `<div class="audit-item"><strong>${escHtml(a.mouseId)}</strong> · ${escHtml(a.field)}: <span class="mono">${escHtml(a.oldValue || '∅')} → ${escHtml(a.newValue || '∅')}</span> ${a.note ? `(${escHtml(a.note)})` : ''} <span class="audit-time mono">${escHtml(a.timestamp)}</span></div>`).join('')
+        : `<div class="subtle-text" style="padding-top:8px;">No post-entry edits recorded before logging.</div>`;
+
+      const isSuperseded = superseded.has(run.runId);
+      const verBadge = `<span class="ver-badge mono">Run v${run.runVersion || 1}</span>`;
+      const rightBadge = isSuperseded
+        ? `<span class="superseded-badge">Superseded</span>`
+        : `<span class="ro-badge">Read-only</span>`;
+      const opText = run.operator ? ` · ${escHtml(run.operator)}` : '';
+
+      return `
+        <div class="card" data-logged-run="${run.runId}">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">${escHtml(run.experimentId || 'Untitled Run')} · ${escHtml(run.timePoint || '')} ${verBadge}</h3>
+              <div class="subtle-text mono">${escHtml(run.date)} · ${escHtml(run.strain || 'FAS')}${opText} · ${rows.length} samples · tool v${escHtml(run.toolVersion || TOOL_VERSION)}</div>
+            </div>
+            ${rightBadge}
+          </div>
+          <div class="table-wrap"><table><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>
+          <div class="action-grid" style="margin-top:10px;">
+            <button type="button" class="btn btn-primary btn-sm" data-log-action="xlsx" data-runid="${run.runId}">Share .xlsx</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-log-action="tsv" data-runid="${run.runId}">Copy Results TSV</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-log-action="histTsv" data-runid="${run.runId}">Copy DF History</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-log-action="amend" data-runid="${run.runId}">Amend (New Version)</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-log-action="csv" data-runid="${run.runId}">Export CSV</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-log-action="nextTp" data-runid="${run.runId}">New TP with Mice</button>
+          </div>
+          <details class="drawer">
+            <summary><span>Audit Trail (${(run.auditTrail || []).length} edits)</span><span class="subtle-text mono">${escHtml(run.loggedAt)}</span></summary>
+            <div class="drawer-body">${auditHtml}</div>
+          </details>
+        </div>`;
+    }).join('');
+  }
+
+  /* ---------------- STRICT HEADER DETECTION & IMPORT PARSER ---------------- */
+  const HEADER_PATTERNS = [
+    /^(?:mouse\s*id|id)$/i,
+    /^(?:treatment|group|condition)$/i,
+    /^(?:time\s*point|timepoint|tp)$/i,
+    /^(?:dilution|df|dilution\s*factor)$/i,
+    /^conc(?:\.|\s*\(cells\/ml\)|\s*\(10\^6\))?$/i,
+    /^experiment(?:\s*id)?$/i,
+    /^(?:mouse\s*)?strain$/i,
+    /^cell\s*count/i,
+    /^vol\.?\s*(?:used|post)/i,
+    /^date$/i
+  ];
+
+  function isHeaderRow(cells) {
+    let hits = 0;
+    for (const c of cells) {
+      const s = String(c || '').trim();
+      if (HEADER_PATTERNS.some(re => re.test(s))) hits++;
+    }
+    return hits >= 2;
+  }
+
+  // Fix #10: Strict header detection, no silent D0 default, reads Experiment & Time Point when present
+  function parseDelimitedHistory(text, defaultTp, defaultExp) {
+    const rawLines = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if (!rawLines.length) return { records: [], hasTimePointCol: false, missingTimePoint: false };
+
+    const first = rawLines[0];
+    const delim = first.includes('\t') ? '\t' : ',';
+    const splitLine = (line) => {
+      if (delim === '\t') return line.split('\t').map(x => x.trim());
+      const out = [];
+      let cur = '', inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') { inQ = !inQ; continue; }
+        if (ch === ',' && !inQ) { out.push(cur.trim()); cur = ''; continue; }
+        cur += ch;
+      }
+      out.push(cur.trim());
+      return out;
+    };
+
+    const rows = rawLines.map(splitLine);
+    let startIdx = 0;
+    let colMap = null;
+    let hasTimePointCol = false;
+
+    if (isHeaderRow(rows[0])) {
+      startIdx = 1;
+      const h0 = rows[0].map(c => c.toLowerCase().trim());
+      colMap = {
+        experimentId: h0.findIndex(c => /^experiment(?:\s*id)?$/i.test(c)),
+        strain: h0.findIndex(c => /^(?:mouse\s*)?strain$/i.test(c)),
+        treatment: h0.findIndex(c => /^(?:treatment|group|condition)$/i.test(c)),
+        mouseId: h0.findIndex(c => /^(?:id|mouse\s*id)$/i.test(c)),
+        timePoint: h0.findIndex(c => /^(?:time\s*point|timepoint|tp)$/i.test(c)),
+        df: h0.findIndex(c => /^(?:dilution|df|dilution\s*factor)$/i.test(c)),
+        conc: h0.findIndex(c => /^conc/i.test(c)),
+        avgCount: h0.findIndex(c => /^cell\s*count/i.test(c)),
+        date: h0.findIndex(c => /^date$/i.test(c))
+      };
+      hasTimePointCol = colMap.timePoint >= 0;
+    }
+
+    const records = [];
+    let lastTreatment = '';
+    let missingTimePoint = false;
+    let missingExperimentId = false;
+
+    for (let i = startIdx; i < rows.length; i++) {
+      const r = rows[i];
+      if (r.length < 2) continue;
+
+      let experimentId = String(defaultExp || '').trim();
+      let strain = '';
+      let treatment = '', mouseId = '', timePoint = String(defaultTp || '').trim();
+      let df = null, conc = null, avgCount = null, dateStr = todayIso();
+
+      if (colMap && colMap.mouseId >= 0) {
+        if (colMap.experimentId >= 0 && r[colMap.experimentId]) experimentId = r[colMap.experimentId];
+        if (colMap.strain >= 0 && r[colMap.strain]) strain = r[colMap.strain];
+        treatment = colMap.treatment >= 0 ? (r[colMap.treatment] || lastTreatment) : '';
+        mouseId = r[colMap.mouseId] || '';
+        if (colMap.timePoint >= 0 && r[colMap.timePoint]) timePoint = r[colMap.timePoint];
+        if (colMap.df >= 0) df = parseFloat(r[colMap.df]);
+        if (colMap.conc >= 0) conc = parseFloat(r[colMap.conc]);
+        if (colMap.avgCount >= 0) avgCount = parseFloat(r[colMap.avgCount]);
+        if (colMap.date >= 0 && r[colMap.date]) dateStr = r[colMap.date];
+      } else if (r.length >= 6) {
+        // 8-col DF history tab without header: Experiment, Strain, Treatment, Mouse ID, Time Point, DF, Conc, Date
+        if (r.length >= 7 && parseTimePoint(r[4]).valid && Number.isFinite(parseFloat(r[5])) && !Number.isFinite(parseFloat(r[4]))) {
+          experimentId = r[0] || experimentId;
+          strain = r[1] || '';
+          treatment = r[2] || lastTreatment;
+          mouseId = r[3];
+          timePoint = r[4];
+          hasTimePointCol = true;
+          df = parseFloat(r[5]);
+          conc = parseFloat(r[6]);
+          if (r[7]) dateStr = r[7];
+        } else if (parseTimePoint(r[3]).valid && Number.isFinite(parseFloat(r[4])) && !Number.isFinite(parseFloat(r[3]))) {
+          // 7-col DF history tab without header: Experiment, Treatment, Mouse ID, Time Point, DF, Conc, Date
+          experimentId = r[0] || experimentId;
+          treatment = r[1] || lastTreatment;
+          mouseId = r[2];
+          timePoint = r[3];
+          hasTimePointCol = true;
+          df = parseFloat(r[4]);
+          conc = parseFloat(r[5]);
+          if (r[6]) dateStr = r[6];
+        } else {
+          // Lab 9/10-column template: Treatment, ID, VolFlow, VolPost, Count, Dilution, Conc...
+          treatment = r[0] || lastTreatment;
+          mouseId = r[1];
+          avgCount = parseFloat(r[4]);
+          df = parseFloat(r[5]);
+          conc = parseFloat(r[6]);
+        }
+      } else {
+        mouseId = r[0];
+        if (r.length >= 3 && parseTimePoint(r[1]).valid) {
+          timePoint = r[1];
+          hasTimePointCol = true;
+          df = parseFloat(r[2]);
+          conc = r.length >= 4 ? parseFloat(r[3]) : null;
+        } else {
+          df = parseFloat(r[1]);
+          conc = r.length >= 3 ? parseFloat(r[2]) : null;
+        }
+      }
+
+      if (treatment) lastTreatment = treatment;
+      mouseId = String(mouseId || '').trim();
+      if (!mouseId || (!Number.isFinite(df) && !Number.isFinite(conc))) continue;
+
+      if (!timePoint) {
+        missingTimePoint = true;
+        continue;
+      }
+      if (!experimentId) {
+        missingExperimentId = true;
+        continue;
+      }
+
+      if (!Number.isFinite(conc) && Number.isFinite(avgCount) && Number.isFinite(df)) {
+        conc = avgCount * df * 10000;
+      }
+
+      records.push({
+        id: uid('hist'),
+        experimentId: String(experimentId || '').trim(),
+        strain: String(strain || '').trim(),
+        mouseId,
+        treatment,
+        timePoint: String(timePoint).trim(),
+        df: Number.isFinite(df) ? df : null,
+        conc: Number.isFinite(conc) ? conc : null,
+        avgCount: Number.isFinite(avgCount) ? avgCount : null,
+        date: dateStr,
+        isDemo: false
+      });
+    }
+    return { records, hasTimePointCol, missingTimePoint, missingExperimentId };
+  }
+
+  function exitDemoMode() {
+    state.importedHistory = state.importedHistory.filter(h => !h.isDemo);
+    state.loggedRuns = state.loggedRuns.filter(r => !r.isDemo);
+    state.draft = createBlankDraft(state.draft.settings, state.draft.operator);
+    saveState();
+    renderAll();
+    showToast('Cleared demo data — ready for real runs');
+  }
+
+  /* ---------------- EVENT LISTENERS ---------------- */
+  document.querySelectorAll('.nav-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.nav-tab').forEach(t => {
+        t.classList.toggle('active', t === tab);
+        t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
+      });
+      document.querySelectorAll('.view').forEach(v => {
+        v.classList.toggle('active', v.id === tab.dataset.view);
+      });
+    });
+  });
+
+  const bindRunField = (id, key, label, isSetting) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('focus', () => focusSnapshots.set(id, el.value));
+    el.addEventListener('input', () => {
+      if (isSetting) {
+        if (String(el.value).trim() === '' && (key === 'strainMin' || key === 'strainMax')) {
+          state.draft.settings[key] = null;
+        } else {
+          const num = parseFloat(el.value);
+          if (Number.isFinite(num) && num >= 0) state.draft.settings[key] = num;
+        }
+        renderRunSetup();
+        renderSampleSwitcher();
+        renderSamples();
+        renderResultsTable();
+      } else {
+        state.draft[key] = el.value;
+        if (key === 'timePoint' || key === 'experimentId') {
+          state.draft.samples.forEach(s => applyDfRecall(s, false));
+          renderRunSetup();
+          renderSampleSwitcher();
+          renderSamples();
+          renderResultsTable();
+        }
+      }
+      saveState();
+    });
+    el.addEventListener('change', () => {
+      const prev = focusSnapshots.has(id) ? focusSnapshots.get(id) : '';
+      recordAudit(label, prev, el.value, null);
+      focusSnapshots.set(id, el.value);
+    });
+  };
+  bindRunField('runExpId', 'experimentId', 'Experiment ID', false);
+  bindRunField('runOperator', 'operator', 'Operator', false);
+  bindRunField('runDate', 'date', 'Run Date', false);
+  bindRunField('runTimePoint', 'timePoint', 'Time Point', false);
+  bindRunField('runNotes', 'notes', 'Run Notes', false);
+  bindRunField('settingTarget', 'targetCells', 'Target Cells', true);
+  bindRunField('settingMinOpt', 'minOpt', 'Optimal Min', true);
+  bindRunField('settingMaxOpt', 'maxOpt', 'Optimal Max', true);
+  bindRunField('settingStrainMin', 'strainMin', 'Strain Min (cells/µL)', true);
+  bindRunField('settingStrainMax', 'strainMax', 'Strain Max (cells/µL)', true);
+
+  [['settingDilCell', 'dilCellUl'], ['settingDilTransfer', 'dilTransferUl'], ['settingDilMb', 'dilMbUl']].forEach(([id, key]) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('input', () => {
+      const num = parseFloat(el.value);
+      if (Number.isFinite(num) && num > 0) {
+        state.draft.settings[key] = num;
+        saveState();
+        state.draft.samples.forEach(smp => updateDilutionCardInPlace(smp.uid));
+      }
+    });
+  });
+
+  function applyStrainSelection(newStrain, recordEdit) {
+    const prev = state.draft.strain;
+    const rawClean = String(newStrain || '').trim();
+    const upper = rawClean.toUpperCase();
+    const preset = STRAIN_DEFAULTS[upper];
+    const clean = preset ? upper : rawClean;
+    state.draft.strain = clean;
+    state.draft.settings.strainLabel = clean;
+    if (preset) {
+      state.draft.settings.strainMin = preset.min;
+      state.draft.settings.strainMax = preset.max;
+    } else {
+      state.draft.settings.strainMin = null;
+      state.draft.settings.strainMax = null;
+    }
+    if (recordEdit) recordAudit('Mouse Strain', prev, clean, null);
+    saveState();
+    renderRunSetup();
+    renderSampleSwitcher();
+    renderSamples();
+    renderResultsTable();
+  }
+
+  const strainInputEl = document.getElementById('runStrain');
+  if (strainInputEl) {
+    strainInputEl.addEventListener('focus', () => focusSnapshots.set('runStrain', strainInputEl.value));
+    strainInputEl.addEventListener('input', () => applyStrainSelection(strainInputEl.value, false));
+    strainInputEl.addEventListener('change', () => {
+      const prev = focusSnapshots.has('runStrain') ? focusSnapshots.get('runStrain') : '';
+      recordAudit('Mouse Strain', prev, strainInputEl.value, null);
+      focusSnapshots.set('runStrain', strainInputEl.value);
+    });
+  }
+  document.getElementById('strainChips').addEventListener('click', (e) => {
+    const btn = e.target.closest('.chip');
+    if (!btn) return;
+    applyStrainSelection(btn.dataset.strain, true);
+  });
+
+  document.getElementById('tpChips').addEventListener('click', (e) => {
+    const btn = e.target.closest('.chip');
+    if (!btn) return;
+    const prev = state.draft.timePoint;
+    state.draft.timePoint = btn.dataset.tp;
+    recordAudit('Time Point', prev, state.draft.timePoint, null);
+    state.draft.samples.forEach(s => applyDfRecall(s, false));
+    saveState();
+    renderRunSetup();
+    renderSampleSwitcher();
+    renderSamples();
+    renderResultsTable();
+  });
+
+  document.getElementById('switcherPills').addEventListener('click', (e) => {
+    const pill = e.target.closest('[data-switch-idx]');
+    if (!pill) return;
+    state.draft.activeSampleIdx = parseInt(pill.dataset.switchIdx, 10) || 0;
+    state.draft.showAllCards = false;
+    saveState();
+    renderSampleSwitcher();
+    renderSamples();
+  });
+
+  document.getElementById('btnToggleCardMode').addEventListener('click', () => {
+    state.draft.showAllCards = !state.draft.showAllCards;
+    saveState();
+    renderSampleSwitcher();
+    renderSamples();
+  });
+
+  document.getElementById('btnPrevSample').addEventListener('click', () => {
+    if (state.draft.activeSampleIdx > 0) {
+      state.draft.activeSampleIdx -= 1;
+      saveState();
+      renderSampleSwitcher();
+      renderSamples();
+    }
+  });
+
+  document.getElementById('btnNextSample').addEventListener('click', () => {
+    if (state.draft.activeSampleIdx < state.draft.samples.length - 1) {
+      state.draft.activeSampleIdx += 1;
+      saveState();
+      renderSampleSwitcher();
+      renderSamples();
+    }
+  });
+
+  const samplesEl = document.getElementById('samplesContainer');
+
+  samplesEl.addEventListener('focusin', (e) => {
+    const inp = e.target.closest('input[data-field]');
+    if (!inp) return;
+    const key = `${inp.dataset.uid}:${inp.dataset.field}:${inp.dataset.sq || ''}`;
+    focusSnapshots.set(key, inp.value);
+  });
+
+  samplesEl.addEventListener('input', (e) => {
+    const inp = e.target.closest('input[data-field]');
+    if (!inp) return;
+    const s = state.draft.samples.find(x => x.uid === inp.dataset.uid);
+    if (!s) return;
+    const field = inp.dataset.field;
+
+    if (field === 'dfCustom') {
+      s.df = inp.value;
+      s.dfSource = s.dfRecalledValue && Number(s.df) !== Number(s.dfRecalledValue) ? 'overridden' : 'manual';
+      const card = inp.closest('.sample-card');
+      if (card) card.querySelectorAll('[data-action="setDf"]').forEach(b => b.classList.remove('active'));
+    } else if (field === 'squareItem') {
+      const sqIdx = parseInt(inp.dataset.sq, 10);
+      if (!Array.isArray(s.squareCounts)) s.squareCounts = [];
+      s.squareCounts[sqIdx] = inp.value;
+      const sqArr = s.squareCounts.slice(0, s.squares);
+      const parsed = sqArr.map(v => (String(v == null ? '' : v).trim() === '' ? NaN : parseFloat(v)));
+      const allFilled = parsed.length === s.squares && parsed.every(n => Number.isFinite(n) && n >= 0);
+      s.totalCount = allFilled ? String(parsed.reduce((a, b) => a + b, 0)) : '';
+      const totalEl = inp.closest('.sample-card')?.querySelector('input[data-field="totalCount"]');
+      if (totalEl) totalEl.value = s.totalCount;
+    } else {
+      s[field] = inp.value;
+    }
+
+    saveState();
+    updateSampleCardLive(s.uid);
+  });
+
+  samplesEl.addEventListener('change', (e) => {
+    const inp = e.target.closest('input[data-field]');
+    if (!inp) return;
+    const s = state.draft.samples.find(x => x.uid === inp.dataset.uid);
+    if (!s) return;
+    const field = inp.dataset.field;
+    const key = `${inp.dataset.uid}:${field}:${inp.dataset.sq || ''}`;
+    const prev = focusSnapshots.has(key) ? focusSnapshots.get(key) : '';
+
+    const fieldLabels = {
+      treatment: 'Treatment',
+      mouseId: 'Mouse ID',
+      volFlowUl: 'Blood vol (µL)',
+      volPostLysisUl: 'Post-lysis vol (µL)',
+      totalCount: 'Total count',
+      dfCustom: 'Dilution (DF)',
+      squareItem: `Square ${Number(inp.dataset.sq) + 1} count`
+    };
+    recordAudit(fieldLabels[field] || field, prev, inp.value, s);
+    focusSnapshots.set(key, inp.value);
+
+    if (field === 'mouseId') {
+      if (String(prev || '').trim() !== '' && String(prev || '').trim().toLowerCase() !== String(inp.value || '').trim().toLowerCase()) {
+        s.df = '';
+        s.dfSource = 'manual';
+        s.dfRecalledValue = null;
+        s.dfRecalledFromTp = null;
+        s.dfRecalledFromExp = null;
+      }
+      applyDfRecall(s, false);
+      saveState();
+      updateSampleRecallAndDfInPlace(s.uid);
+    } else if (field === 'dfCustom' || field === 'squareItem') {
+      updateSampleRecallAndDfInPlace(s.uid);
+    }
+  });
+
+  samplesEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const action = btn.dataset.action;
+    const s = state.draft.samples.find(x => x.uid === btn.dataset.uid);
+    if (!s) return;
+
+    if (action === 'setDf') {
+      const prev = s.df;
+      const newDf = String(btn.dataset.df);
+      s.df = newDf;
+      if (s.dfRecalledValue && Number(newDf) !== Number(s.dfRecalledValue)) {
+        s.dfSource = 'overridden';
+        recordAudit('Dilution (DF)', prev, newDf, s, `Overrode recalled DF ${s.dfRecalledValue}`, true);
+      } else if (s.dfRecalledValue && Number(newDf) === Number(s.dfRecalledValue)) {
+        s.dfSource = 'recalled';
+        recordAudit('Dilution (DF)', prev, newDf, s, 'Matched recalled DF');
+      } else {
+        s.dfSource = 'manual';
+        recordAudit('Dilution (DF)', prev, newDf, s);
+      }
+      saveState();
+      updateSampleRecallAndDfInPlace(s.uid);
+    } else if (action === 'resetDf') {
+      if (s.dfRecalledValue) {
+        const prev = s.df;
+        s.df = String(s.dfRecalledValue);
+        s.dfSource = 'recalled';
+        recordAudit('Dilution (DF)', prev, s.df, s, `Reset to recalled DF from ${s.dfRecalledFromTp}`, true);
+        saveState();
+        updateSampleRecallAndDfInPlace(s.uid);
+      }
+    } else if (action === 'toggleDilutionSteps') {
+      s.showDilutionSteps = !s.showDilutionSteps;
+      saveState();
+      updateDilutionCardInPlace(s.uid);
+    } else if (action === 'setSquares') {
+      const prev = s.squares;
+      s.squares = parseInt(btn.dataset.sq, 10) || 2;
+      if (s.perSquareMode) {
+        const sqArr = (s.squareCounts || []).slice(0, s.squares);
+        const parsed = sqArr.map(v => (String(v == null ? '' : v).trim() === '' ? NaN : parseFloat(v)));
+        const allFilled = parsed.length === s.squares && parsed.every(n => Number.isFinite(n) && n >= 0);
+        s.totalCount = allFilled ? String(parsed.reduce((a, b) => a + b, 0)) : '';
+      }
+      recordAudit('Squares counted', prev, s.squares, s);
+      saveState();
+      renderSampleSwitcher();
+      renderSamples();
+      renderResultsTable();
+    } else if (action === 'togglePerSquare') {
+      s.perSquareMode = !s.perSquareMode;
+      if (s.perSquareMode) {
+        s.squareCounts = Array.from({ length: s.squares }, () => '');
+        s.totalCount = '';
+      }
+      saveState();
+      renderSamples();
+      renderResultsTable();
+    } else if (action === 'deleteSample') {
+      if (state.draft.samples.length <= 1) return;
+      const doDelete = () => {
+        if (isSampleTouched(s)) {
+          recordAudit('Sample removed', s.mouseId || '(unnamed)', 'deleted', s, '', true);
+        }
+        state.draft.samples = state.draft.samples.filter(x => x.uid !== s.uid);
+        if (state.draft.activeSampleIdx >= state.draft.samples.length) {
+          state.draft.activeSampleIdx = state.draft.samples.length - 1;
+        }
+        saveState();
+        renderAll();
+      };
+      if (isSampleTouched(s)) {
+        openConfirm('Remove Sample?', `Remove sample ${s.mouseId ? '#' + s.mouseId : 'from this run'}?`, doDelete);
+      } else {
+        doDelete();
+      }
+    }
+  });
+
+  document.getElementById('btnAddSample').addEventListener('click', () => {
+    const last = state.draft.samples[state.draft.samples.length - 1];
+    const next = createBlankSample(last ? last.treatment : '');
+    state.draft.samples.push(next);
+    state.draft.activeSampleIdx = state.draft.samples.length - 1;
+    saveState();
+    renderAll();
+  });
+
+  document.getElementById('btnResetDraft').addEventListener('click', () => {
+    openConfirm(
+      'Start a New Blank Run?',
+      'This clears the current unlogged draft. Any previously logged runs and real DF history stay safe.',
+      () => {
+        state.draft = createBlankDraft(state.draft.settings, state.draft.operator);
+        saveState();
+        renderAll();
+        showToast('Started a new blank run');
+      }
+    );
+  });
+
+  // Fix #5: Demo history is tagged isDemo: true so it never pollutes real DF recall
+  document.getElementById('btnLoadDemo').addEventListener('click', () => {
+    openConfirm(
+      'Load Illustrative Demo Data?',
+      'Opens an isolated demo run (mice 101–104 from Master v4) so you can test DF recall, flags, and exports without polluting your real DF history.',
+      () => {
+        state.importedHistory = state.importedHistory.filter(h => !h.isDemo);
+        const demoHistory = [
+          { id: uid('demo'), isDemo: true, experimentId: 'DEMO_RUN', strain: 'FAS', mouseId: '101', treatment: 'Control', timePoint: 'D-1', df: 10, conc: 5.20e6, avgCount: 52, date: '2026-11-01' },
+          { id: uid('demo'), isDemo: true, experimentId: 'DEMO_RUN', strain: 'FAS', mouseId: '101', treatment: 'Control', timePoint: 'D0', df: 20, conc: 1.16e7, avgCount: 58, date: '2026-11-02' },
+          { id: uid('demo'), isDemo: true, experimentId: 'DEMO_RUN', strain: 'FAS', mouseId: '102', treatment: 'Control', timePoint: 'D0', df: 10, conc: 4.70e6, avgCount: 47, date: '2026-11-02' },
+          { id: uid('demo'), isDemo: true, experimentId: 'DEMO_RUN', strain: 'FAS', mouseId: '103', treatment: 'Drug A', timePoint: 'D0', df: 10, conc: 7.20e6, avgCount: 72, date: '2026-11-02' },
+          { id: uid('demo'), isDemo: true, experimentId: 'DEMO_RUN', strain: 'FAS', mouseId: '104', treatment: 'Drug A', timePoint: 'D0', df: 10, conc: 3.50e6, avgCount: 35, date: '2026-11-02' }
+        ];
+        state.importedHistory.push(...demoHistory);
+        state.draft = createBlankDraft(state.draft.settings, state.draft.operator || 'Demo');
+        state.draft.isDemo = true;
+        state.draft.experimentId = 'DEMO_RUN';
+        state.draft.timePoint = 'D14';
+        state.draft.notes = 'Illustrative demo values from Master v4';
+        state.draft.samples = [
+          { ...createBlankSample('Control'), mouseId: '101', volFlowUl: '100', volPostLysisUl: '201', totalCount: '116', squares: 2, df: '20', dfSource: 'recalled', dfRecalledValue: 20, dfRecalledFromTp: 'D0', dfRecalledFromExp: 'DEMO_RUN' },
+          { ...createBlankSample('Control'), mouseId: '102', volFlowUl: '100', volPostLysisUl: '196', totalCount: '94', squares: 2, df: '10', dfSource: 'recalled', dfRecalledValue: 10, dfRecalledFromTp: 'D0', dfRecalledFromExp: 'DEMO_RUN' },
+          { ...createBlankSample('Drug A'), mouseId: '103', volFlowUl: '100', volPostLysisUl: '218', totalCount: '144', squares: 2, df: '10', dfSource: 'recalled', dfRecalledValue: 10, dfRecalledFromTp: 'D0', dfRecalledFromExp: 'DEMO_RUN' },
+          { ...createBlankSample('Drug A'), mouseId: '104', volFlowUl: '80', volPostLysisUl: '206', totalCount: '70', squares: 2, df: '10', dfSource: 'recalled', dfRecalledValue: 10, dfRecalledFromTp: 'D0', dfRecalledFromExp: 'DEMO_RUN' }
+        ];
+        state.draft.activeSampleIdx = 0;
+        saveState();
+        renderAll();
+        showToast('Loaded isolated demo run');
+      }
+    );
+  });
+
+  document.getElementById('chkCopyHeaders').addEventListener('change', (e) => {
+    state.copyHeaders = e.target.checked;
+    saveState();
+  });
+
+  document.getElementById('btnCopyTsv').addEventListener('click', async () => {
+    const rows = buildExportRows(state.draft.samples, state.draft.settings);
+    if (!rows.length) { showToast('Enter at least one sample first'); return; }
+    const tsv = buildTsv(state.draft.samples, state.draft.settings, state.copyHeaders);
+    const ok = await copyText(tsv);
+    showToast(ok ? `Copied ${rows.length} rows for Excel (full precision)` : 'Copy failed — try Export CSV');
+  });
+
+  document.getElementById('btnExportCsv').addEventListener('click', async () => {
+    const rows = buildExportRows(state.draft.samples, state.draft.settings);
+    if (!rows.length) { showToast('Enter at least one sample first'); return; }
+    const csv = buildCsv(state.draft.samples, state.draft.settings);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    await shareOrDownloadBlob(blob, makeRunFilename(state.draft, 'csv'), 'text/csv', 'Cell QC CSV Export');
+  });
+
+  // Fix #3: Validate Time Point and every entered sample before logging
+  function validateDraftForLogging() {
+    if (!String(state.draft.experimentId || '').trim()) {
+      return { ok: false, message: 'Enter an Experiment ID (e.g. E20261124) before logging.' };
+    }
+    if (!String(state.draft.strain || '').trim()) {
+      return { ok: false, message: 'Enter a Mouse Strain (e.g. FAS or B6) before logging.' };
+    }
+    if (!String(state.draft.timePoint || '').trim()) {
+      return { ok: false, message: 'Enter a Time Point (e.g. D0, D14, W22) before logging.' };
+    }
+    const touchedIndices = [];
+    state.draft.samples.forEach((s, idx) => {
+      if (isSampleTouched(s)) touchedIndices.push(idx);
+    });
+    if (!touchedIndices.length) {
+      return { ok: false, message: 'Enter at least one complete sample before logging.' };
+    }
+    for (const idx of touchedIndices) {
+      const s = state.draft.samples[idx];
+      const c = computeSample(s, state.draft.settings);
+      const missing = [];
+      if (!String(s.mouseId || '').trim()) missing.push('Mouse ID');
+      if (!(parseFloat(s.volFlowUl) > 0)) missing.push('Blood vol');
+      if (!(parseFloat(s.volPostLysisUl) > 0)) missing.push('Post-lysis vol');
+      if (!(parseFloat(s.df) > 0)) missing.push('DF');
+      if (c.avgCount === null) missing.push(s.perSquareMode ? `all ${s.squares} square counts` : 'Cell count');
+      if (missing.length) {
+        return {
+          ok: false,
+          badIdx: idx,
+          message: `Sample ${idx + 1} is incomplete — missing: ${missing.join(', ')}.`
+        };
+      }
+    }
+    return { ok: true, touchedIndices };
+  }
+
+  document.getElementById('btnLogRunXlsx').addEventListener('click', async () => {
+    const check = validateDraftForLogging();
+    if (!check.ok) {
+      if (typeof check.badIdx === 'number') {
+        state.draft.activeSampleIdx = check.badIdx;
+        renderSampleSwitcher();
+        renderSamples();
+      }
+      showToast(check.message);
+      return;
+    }
+
+    const validSamples = check.touchedIndices.map(i => {
+      const { showDilutionSteps, ...rest } = state.draft.samples[i];
+      return { ...rest, computed: computeSample(rest, state.draft.settings) };
+    });
+
+    const snapshot = {
+      runId: state.draft.runId,
+      runVersion: state.draft.runVersion || 1,
+      supersedesRunId: state.draft.supersedesRunId || null,
+      isDemo: !!state.draft.isDemo,
+      toolVersion: TOOL_VERSION,
+      experimentId: state.draft.experimentId.trim(),
+      strain: String(state.draft.strain || 'FAS').trim() || 'FAS',
+      operator: state.draft.operator || '',
+      date: state.draft.date || todayIso(),
+      timePoint: state.draft.timePoint.trim(),
+      notes: state.draft.notes || '',
+      settings: { ...state.draft.settings },
+      loggedAt: new Date().toISOString(),
+      readOnly: true,
+      samples: validSamples,
+      auditTrail: state.draft.auditTrail.slice()
+    };
+
+    state.loggedRuns.push(snapshot);
+    snapshot.historySnapshot = getAllHistoryEntries({ includeDemo: !!snapshot.isDemo });
+
+    const xlsxBytes = generateRunXlsxBytes(snapshot);
+    const filename = makeRunFilename(snapshot, 'xlsx');
+    const blob = new Blob([xlsxBytes], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    });
+
+    state.draft = createBlankDraft(snapshot.settings, snapshot.operator, snapshot.strain);
+    saveState();
+    renderAll();
+
+    await shareOrDownloadBlob(
+      blob,
+      filename,
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      `${snapshot.experimentId} ${snapshot.timePoint} Cell QC`
+    );
+  });
+
+  // Logged Runs actions
+  document.getElementById('loggedRunsContainer').addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-log-action]');
+    if (!btn) return;
+    const run = state.loggedRuns.find(r => r.runId === btn.dataset.runid);
+    if (!run) return;
+    const act = btn.dataset.logAction;
+
+    if (act === 'xlsx') {
+      const bytes = generateRunXlsxBytes(run);
+      const blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      await shareOrDownloadBlob(blob, makeRunFilename(run, 'xlsx'), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', `${run.experimentId} ${run.timePoint}`);
+    } else if (act === 'tsv') {
+      const ok = await copyText(buildTsv(run.samples, run.settings, state.copyHeaders));
+      showToast(ok ? 'Copied logged run Results TSV' : 'Copy failed');
+    } else if (act === 'histTsv') {
+      const entries = run.samples.map(s => {
+        const c = s.computed || computeSample(s, run.settings);
+        return {
+          experimentId: run.experimentId || '',
+          strain: run.strain || 'FAS',
+          treatment: s.treatment || '',
+          mouseId: s.mouseId || '',
+          timePoint: run.timePoint || '',
+          df: parseFloat(s.df),
+          conc: c.concCellsPerMl,
+          date: run.date || ''
+        };
+      });
+      const ok = await copyText(buildHistoryTabTsv(entries));
+      showToast(ok ? 'Copied DF History rows for shared Excel tab' : 'Copy failed');
+    } else if (act === 'csv') {
+      const csv = buildCsv(run.samples, run.settings);
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      await shareOrDownloadBlob(blob, makeRunFilename(run, 'csv'), 'text/csv', `${run.experimentId} CSV`);
+    } else if (act === 'amend') {
+      const nextVer = (run.runVersion || 1) + 1;
+      state.draft = {
+        runId: uid('run'),
+        runVersion: nextVer,
+        supersedesRunId: run.runId,
+        isDemo: !!run.isDemo,
+        experimentId: run.experimentId || '',
+        strain: run.strain || 'FAS',
+        operator: run.operator || '',
+        date: run.date || todayIso(),
+        timePoint: run.timePoint || '',
+        notes: run.notes || '',
+        settings: { ...run.settings },
+        samples: run.samples.map(s => {
+          const clone = { ...s, uid: uid('smp') };
+          delete clone.computed;
+          return clone;
+        }),
+        activeSampleIdx: 0,
+        showAllCards: false,
+        auditTrail: (run.auditTrail || []).slice()
+      };
+      recordAudit('Amendment started', `v${run.runVersion || 1}`, `v${nextVer}`, null, `Supersedes ${run.runId}`, true);
+      saveState();
+      renderAll();
+      document.getElementById('tabCurrent').click();
+      showToast(`Editing correction as Run v${nextVer} (v${run.runVersion || 1} stays read-only)`);
+    } else if (act === 'nextTp') {
+      state.draft = createBlankDraft(run.settings, run.operator, run.strain);
+      state.draft.experimentId = run.experimentId;
+      state.draft.timePoint = '';
+      state.draft.samples = run.samples.map(s => {
+        const ns = createBlankSample(s.treatment);
+        ns.mouseId = s.mouseId;
+        ns.volFlowUl = s.volFlowUl || '100';
+        return ns;
+      });
+      state.draft.activeSampleIdx = 0;
+      saveState();
+      renderAll();
+      document.getElementById('tabCurrent').click();
+      showToast(`Loaded ${state.draft.samples.length} mice — pick the new Time Point to recall DFs`);
+    }
+  });
+
+  // Copy full DF History tab TSV (for pasting into shared Excel)
+  document.getElementById('btnCopyHistoryTab').addEventListener('click', async () => {
+    const entries = getAllHistoryEntries({ includeDemo: false });
+    if (!entries.length) { showToast('No real DF history to copy yet'); return; }
+    const ok = await copyText(buildHistoryTabTsv(entries));
+    showToast(ok ? `Copied ${entries.length} DF history rows for shared Excel` : 'Copy failed');
+  });
+
+  // History paste import (deduplicated, no silent D0)
+  document.getElementById('btnParseImport').addEventListener('click', () => {
+    const text = document.getElementById('pasteHistoryArea').value;
+    const defTp = document.getElementById('importDefaultTp').value.trim();
+    const defExp = document.getElementById('importDefaultExp').value.trim();
+    const parsed = parseDelimitedHistory(text, defTp, defExp);
+    const fb = document.getElementById('importFeedback');
+
+    if (parsed.missingTimePoint && !parsed.records.length) {
+      fb.textContent = 'Pasted rows have no Time Point column — enter a Time Point above (e.g. D0) and tap Import again.';
+      showToast('Enter Time Point for pasted rows');
+      return;
+    }
+    if (parsed.missingExperimentId && !parsed.records.length) {
+      fb.textContent = 'Pasted rows have no Experiment ID column — enter Experiment ID above so DF recall can match them.';
+      showToast('Enter Experiment ID for pasted rows');
+      return;
+    }
+    if (!parsed.records.length) {
+      fb.textContent = 'No valid rows detected. Paste from the shared Excel DF history tab or lab sheet.';
+      return;
+    }
+
+    const res = mergeHistoryRecords(parsed.records);
+    state.draft.samples.forEach(s => applyDfRecall(s, false));
+    document.getElementById('pasteHistoryArea').value = '';
+    const localNote = res.skippedLocal ? `, ${res.skippedLocal} already in local logged runs` : '';
+    const msg = `Merged: ${res.added} new, ${res.updated} updated, ${res.skipped} duplicate${res.skipped === 1 ? '' : 's'} skipped${localNote}.`;
+    fb.textContent = msg;
+    saveState();
+    renderAll();
+    showToast(msg);
+  });
+
+  // File import (.xlsx, .csv, .tsv, .json)
+  document.getElementById('importFile').addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const fb = document.getElementById('importFeedback');
+    const nameLower = file.name.toLowerCase();
+    const defTp = document.getElementById('importDefaultTp').value.trim();
+    const defExp = document.getElementById('importDefaultExp').value.trim();
+
+    try {
+      if (nameLower.endsWith('.xlsx')) {
+        const buf = await file.arrayBuffer();
+        const records = await parseXlsxHistory(buf, defTp, defExp);
+        if (!records.length) {
+          fb.textContent = 'No DF history rows found in that .xlsx (if importing a plain lab sheet without Time Point, enter Time Point above first).';
+          showToast('No DF history found in .xlsx');
+        } else {
+          const res = mergeHistoryRecords(records);
+          state.draft.samples.forEach(s => applyDfRecall(s, false));
+          const msg = `Imported ${file.name}: ${res.added} new, ${res.updated} updated, ${res.skipped} skipped.`;
+          fb.textContent = msg;
+          saveState();
+          renderAll();
+          showToast(msg);
+        }
+      } else if (nameLower.endsWith('.json')) {
+        const content = await file.text();
+        const obj = JSON.parse(content);
+        let added = 0, updated = 0, skipped = 0;
+        if (Array.isArray(obj.importedHistory)) {
+          const realOnly = obj.importedHistory.filter(h => !h.isDemo);
+          const r = mergeHistoryRecords(realOnly);
+          added += r.added; updated += r.updated; skipped += r.skipped;
+        }
+        if (Array.isArray(obj.loggedRuns)) {
+          const existingIds = new Set(state.loggedRuns.map(r => r.runId));
+          for (const r of obj.loggedRuns) {
+            if (!r.isDemo && !existingIds.has(r.runId)) { state.loggedRuns.push(r); added++; }
+          }
+        }
+        state.lastHistorySync = new Date().toISOString();
+        const msg = `Restored backup: ${added} new, ${updated} updated, ${skipped} duplicates skipped.`;
+        fb.textContent = msg;
+        state.draft.samples.forEach(s => applyDfRecall(s, false));
+        saveState();
+        renderAll();
+        showToast(msg);
+      } else {
+        const content = await file.text();
+        const parsed = parseDelimitedHistory(content, defTp, defExp);
+        if (parsed.missingTimePoint && !parsed.records.length) {
+          fb.textContent = 'File has no Time Point column — enter Time Point above and re-select the file.';
+          showToast('Enter Time Point first');
+        } else if (parsed.missingExperimentId && !parsed.records.length) {
+          fb.textContent = 'File has no Experiment ID column — enter Experiment ID above and re-select the file.';
+          showToast('Enter Experiment ID first');
+        } else {
+          const res = mergeHistoryRecords(parsed.records);
+          state.draft.samples.forEach(s => applyDfRecall(s, false));
+          const localNote = res.skippedLocal ? `, ${res.skippedLocal} already in local logged runs` : '';
+          const msg = `Imported ${file.name}: ${res.added} new, ${res.updated} updated, ${res.skipped} skipped${localNote}.`;
+          fb.textContent = msg;
+          saveState();
+          renderAll();
+          showToast(msg);
+        }
+      }
+    } catch (err) {
+      fb.textContent = `Could not read ${file.name}: ${err && err.message ? err.message : 'unsupported format'}`;
+      showToast('Import failed');
+    }
+    e.target.value = '';
+  });
+
+  document.getElementById('btnExportBackup').addEventListener('click', async () => {
+    const cleanBackup = {
+      toolVersion: TOOL_VERSION,
+      exportedAt: new Date().toISOString(),
+      importedHistory: state.importedHistory.filter(h => !h.isDemo),
+      loggedRuns: state.loggedRuns.filter(r => !r.isDemo)
+    };
+    const blob = new Blob([JSON.stringify(cleanBackup, null, 2)], { type: 'application/json' });
+    await shareOrDownloadBlob(blob, `CellQC_History_Backup_${todayIso()}.json`, 'application/json', 'Cell QC History Backup');
+  });
+
+  document.getElementById('btnClearImported').addEventListener('click', () => {
+    openConfirm(
+      'Clear Imported DF History?',
+      'Removes manually pasted/imported history rows. Logged runs remain untouched.',
+      () => {
+        state.importedHistory = [];
+        saveState();
+        renderAll();
+        showToast('Cleared imported DF history');
+      }
+    );
+  });
+
+  document.getElementById('historySearch').addEventListener('input', renderHistoryView);
+
+  document.getElementById('modalCancel').addEventListener('click', closeConfirm);
+  document.getElementById('modalConfirm').addEventListener('click', () => {
+    const fn = modalCallback;
+    closeConfirm();
+    if (fn) fn();
+  });
+  document.getElementById('confirmModal').addEventListener('click', (e) => {
+    if (e.target.id === 'confirmModal') closeConfirm();
+  });
+
+  window.__CELL_QC_API__ = {
+    TOOL_VERSION,
+    parseTimePoint,
+    compareTimePoints,
+    computeSample,
+    computeDilutionSteps,
+    fmtDilVol,
+    isHeaderRow,
+    parseDelimitedHistory,
+    parseXlsxHistory,
+    mergeHistoryRecords,
+    findRecallForSample,
+    getAllHistoryEntries,
+    buildTsv,
+    buildHistoryTabTsv,
+    buildCsv,
+    generateRunXlsxBytes,
+    validateDraftForLogging,
+    getState: () => state
+  };
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
